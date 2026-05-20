@@ -87,8 +87,7 @@ export default function Home() {
               type="button"
               onClick={() => setOpen(true)}
               aria-label="Novo formulário em branco"
-              className="border-border bg-card flex aspect-3/4 w-28 shrink-0 cursor-pointer items-center 
-              justify-center rounded-lg border-2 transition-all duration-150 hover:border-indigo-400 hover:shadow-md sm:w-32 md:w-36"
+              className="border-border bg-card flex aspect-3/4 w-28 shrink-0 cursor-pointer items-center justify-center rounded-lg border-2 transition-all duration-150 hover:border-indigo-400 hover:shadow-md sm:w-32 md:w-36"
             >
               <ColorfulPlus />
             </button>
@@ -127,8 +126,7 @@ export default function Home() {
                       {...register('description')}
                       aria-invalid={!!errors.description}
                       placeholder="Descreva brevemente o objetivo deste formulário.."
-                      className="field-sizing-fixed resize-none overflow-x-hidden border-0 bg-[#f0f4f9] wrap-break-word 
-                      focus-visible:ring-1 focus-visible:ring-indigo-400/60"
+                      className="field-sizing-fixed resize-none overflow-x-hidden border-0 bg-[#f0f4f9] wrap-break-word focus-visible:ring-1 focus-visible:ring-indigo-400/60"
                     />
                     <p className={'text-muted-foreground text-right text-xs transition-colors'}>
                       {descLength}/{MAX_FORM_DESC}
@@ -179,7 +177,12 @@ export default function Home() {
               <div className="flex items-center gap-1">
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" className="text-muted-foreground size-8 cursor-pointer" aria-label="Visualização em lista">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-muted-foreground size-8 cursor-pointer"
+                      aria-label="Visualização em lista"
+                    >
                       <List className="size-5" />
                     </Button>
                   </TooltipTrigger>
@@ -187,7 +190,12 @@ export default function Home() {
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" className="text-muted-foreground size-8 cursor-pointer" aria-label="Ordenar de A a Z">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-muted-foreground size-8 cursor-pointer"
+                      aria-label="Ordenar de A a Z"
+                    >
                       <ArrowDownAZ className="size-5" />
                     </Button>
                   </TooltipTrigger>
@@ -195,7 +203,12 @@ export default function Home() {
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" className="text-muted-foreground size-8 cursor-pointer" aria-label="Pastas">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-muted-foreground size-8 cursor-pointer"
+                      aria-label="Pastas"
+                    >
                       <FolderOpen className="size-5" />
                     </Button>
                   </TooltipTrigger>

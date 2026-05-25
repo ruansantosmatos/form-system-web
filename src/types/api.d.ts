@@ -1,6 +1,8 @@
+export type ApiCustomOptions = Omit<RequestInit, 'headers'> & { headers?: Record<string, string> }
+
 export type ApiRequestOptions = {
   path: string
-  options?: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> }
+  options?: ApiCustomOptions
 }
 
 export type Tokens = {

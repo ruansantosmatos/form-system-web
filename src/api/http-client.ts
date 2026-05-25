@@ -2,7 +2,7 @@ import { BASE_URL } from './config'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { ApiRequestOptions } from '../types/api'
-import { ApiRequestError, getTokens, refreshTokens } from '../utils'
+import { ApiRequestError, forwardSetCookies, getTokens, refreshTokens } from '../utils'
 
 export async function httpClient<T>({ path, options }: ApiRequestOptions): Promise<T | Error> {
   const cookieStore = await cookies()
@@ -44,6 +44,8 @@ export async function httpClient<T>({ path, options }: ApiRequestOptions): Promi
   }
 
   if (!response.ok) throw new ApiRequestError({ message: 'Erro inesperado.', statusCode: response.status })
+
+  forwardSetCookies(response, cookieStore)
 
   if (response.status === 204) return undefined as T
 

@@ -5,7 +5,6 @@ import { Input } from '@/src/components/ui/input'
 import { Button } from '@/src/components/ui/button'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Textarea } from '@/src/components/ui/textarea'
-import { ColorfulPlus, FormThumbnail } from '../components'
 import { Card, CardContent } from '@/src/components/ui/card'
 import { Avatar, AvatarFallback } from '@/src/components/ui/avatar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
@@ -18,6 +17,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/src/components/ui/dropdown-menu'
+import { ColorfulPlus, FormThumbnail } from '@/src/components'
 
 const recentForms = [
   { id: 1, title: 'Formulário sem título', date: 'Aberto 25 de abr. de 2025' },

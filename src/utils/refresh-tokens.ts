@@ -3,7 +3,6 @@ import { getTokens } from './get-tokens'
 import { RefreshTokenBody, RefreshTokenResponse } from '../types/api'
 
 export async function refreshTokens(optionsRequest: RequestInit): Promise<RefreshTokenResponse | null> {
-
   const { refresh_token, id_session } = await getTokens()
 
   if (!refresh_token || !id_session) return null
@@ -20,7 +19,7 @@ export async function refreshTokens(optionsRequest: RequestInit): Promise<Refres
 
   if (!response.ok) return null
 
-  const data: RefreshTokenResponse = await response.json() as RefreshTokenResponse
+  const data: RefreshTokenResponse = (await response.json()) as RefreshTokenResponse
 
   return data
 }

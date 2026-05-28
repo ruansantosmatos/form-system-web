@@ -1,7 +1,7 @@
 import { login } from './login'
-import { loginWithGoogle } from './google'
+import { register } from './register'
 
 export const Auth = {
   login,
-  loginWithGoogle,
+  register,
 }

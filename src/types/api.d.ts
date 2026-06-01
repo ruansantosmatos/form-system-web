@@ -5,10 +5,10 @@ export type ApiRequestOptions = {
   options?: ApiCustomOptions
 }
 
-export type Tokens = {
+export type GetSessionInfoResponse = {
   access_token: string | null
   refresh_token: string | null
-  id_session: string | null
+  session_id: number | null
 }
 
 export type ApiErrorBody = {
@@ -18,12 +18,23 @@ export type ApiErrorBody = {
 }
 
 export type RefreshTokenBody = {
-  id_session: string
+  session_id: number
   refresh_token: string
 }
 
 export type RefreshTokenResponse = {
   access_token: string
   refresh_token: string
-  id_session: string
+  session_id: number
+}
+
+export type SessionUser = {
+  id: number
+  name: string
+  email: string
+}
+
+export type SessionInfo = {
+  session_id: number
+  user: SessionUser
 }

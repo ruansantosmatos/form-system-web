@@ -1,0 +1,43 @@
+export type Form = {
+  id: number
+  user_id: number
+  title: string
+  description?: string
+  published: boolean
+  created_at: string
+  updated_at: string
+  last_opened_at: string | null
+}
+
+export type FormSummary = Pick<
+  Form,
+  'id' | 'title' | 'description' | 'published' | 'created_at' | 'updated_at' | 'last_opened_at'
+>
+
+export type CreateFormData = {
+  title: string
+  description?: string
+}
+
+export type CreateFormResponse = {
+  id: number
+  title: string
+  user_id: number
+  description?: string
+}
+
+export type GetAllFormsParams = {
+  page?: number
+  limit?: number
+  sort?: 'asc' | 'desc'
+}
+
+export type GetAllFormsResponse = {
+  data: FormSummary[]
+  meta: {
+    total: number
+    page: number
+    limit: number
+    total_pages: number
+  }
+}

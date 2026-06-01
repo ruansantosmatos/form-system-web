@@ -1,15 +1,14 @@
 import { BASE_URL } from './config'
 import { cookies } from 'next/headers'
-import { redirect } from 'next/navigation'
 import { ApiRequestOptions } from '../types/api'
-import { ApiRequestError, forwardSetCookies, getTokens, refreshTokens } from '../utils'
+import { ApiRequestError, forwardSetCookies, getSessionInfo, refreshTokens } from '../utils'
 
 export async function httpClient<T>({ path, options }: ApiRequestOptions): Promise<T | Error> {
   const cookieStore = await cookies()
 
   const { headers: customHeaders, ...restOptions } = options || {}
 
-  const { access_token } = await getTokens()
+  const { access_token } = await getSessionInfo()
 
   const defaultHeaders: Record<string, string> = {
     Accept: 'application/json',
@@ -17,30 +16,26 @@ export async function httpClient<T>({ path, options }: ApiRequestOptions): Promi
     ...customHeaders,
   }
 
+  if (access_token) defaultHeaders['Authorization'] = `Bearer ${access_token}`
+
   const optionsRequest: RequestInit = {
     credentials: 'include',
     headers: defaultHeaders,
     ...restOptions,
   }
 
-  if (access_token) defaultHeaders['Authorization'] = `Bearer ${access_token}`
-
   let response = await fetch(`${BASE_URL}${path}`, optionsRequest)
 
   if (response.status === 401) {
-    const refresh = await refreshTokens(optionsRequest)
+    const refreshed = await refreshTokens()
 
-    if (!refresh?.access_token) redirect('/login')
+    if (!refreshed) throw new ApiRequestError({ message: 'Sessão expirada.', statusCode: 401 })
 
-    const headers = { ...defaultHeaders, Authorization: `Bearer ${refresh.access_token}` }
+    forwardSetCookies(refreshed.response, cookieStore)
 
-    const optionsRequestWithAuth: RequestInit = { ...optionsRequest, headers }
+    defaultHeaders['Authorization'] = `Bearer ${refreshed.data.access_token}`
 
-    cookieStore.set('access_token', refresh.access_token)
-
-    cookieStore.set('refresh_token', refresh.refresh_token)
-
-    response = await fetch(`${BASE_URL}${path}`, optionsRequestWithAuth)
+    response = await fetch(`${BASE_URL}${path}`, optionsRequest)
   }
 
   if (!response.ok) throw new ApiRequestError({ message: 'Erro inesperado.', statusCode: response.status })

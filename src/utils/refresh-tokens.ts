@@ -1,25 +1,28 @@
 import { BASE_URL } from '../api/config'
-import { getTokens } from './get-tokens'
+import { getSessionInfo } from './get-session-info'
 import { RefreshTokenBody, RefreshTokenResponse } from '../types/api'
 
-export async function refreshTokens(optionsRequest: RequestInit): Promise<RefreshTokenResponse | null> {
-  const { refresh_token, id_session } = await getTokens()
+export type RefreshTokensResult = {
+  data: RefreshTokenResponse
+  response: Response
+}
 
-  if (!refresh_token || !id_session) return null
+export async function refreshTokens(): Promise<RefreshTokensResult | null> {
+  const { refresh_token, session_id } = await getSessionInfo()
 
-  const body: RefreshTokenBody = { refresh_token, id_session }
+  if (!refresh_token || !session_id) return null
 
-  const options: RequestInit = {
-    ...optionsRequest,
+  const body: RefreshTokenBody = { refresh_token, session_id }
+
+  const response = await fetch(`${BASE_URL}/auth/refresh`, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-  }
-
-  const response = await fetch(`${BASE_URL}/auth/refresh`, options)
+  })
 
   if (!response.ok) return null
 
   const data: RefreshTokenResponse = (await response.json()) as RefreshTokenResponse
 
-  return data
+  return { data, response }
 }

@@ -116,6 +116,18 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+@keyframes progress-sweep {
+  0% {
+    transform: translateX(-100%) scaleX(1);
+  }
+  60% {
+    transform: translateX(100%) scaleX(1.5);
+  }
+  100% {
+    transform: translateX(300%) scaleX(1);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

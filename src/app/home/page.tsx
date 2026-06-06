@@ -80,8 +80,16 @@ export default function Home() {
         </Alert>
       )}
       <main className="flex-1 overflow-y-auto">
-        <NewFormSection onError={setException} onSuccess={getForms} />
-        <RecentFormsSection forms={forms} isLoading={isLoading} />
+        <NewFormSection 
+          onError={setException} 
+          onSuccess={getForms} 
+        />
+        <RecentFormsSection 
+          forms={forms} 
+          isLoading={isLoading} 
+          onError={setException} 
+          onSuccess={getForms} 
+        />
       </main>
     </>
   )

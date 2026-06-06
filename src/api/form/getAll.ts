@@ -17,8 +17,7 @@ export async function getAllForms(params: GetAllFormsParams = {}): Promise<GetAl
     const response = await httpClient<GetAllFormsResponse>({ path, options })
     return response as GetAllFormsResponse
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 403)
-      throw new Error('Sem permissão para listar formulários.')
+    if (error instanceof ApiRequestError && error.status === 403) throw new Error('Sem permissão para listar formulários.')
     throw new Error('Falha ao buscar formulários.')
   }
 }

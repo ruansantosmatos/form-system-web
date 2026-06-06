@@ -7,7 +7,9 @@ export function useUser() {
   const [user, setUser] = useState<SessionUser | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  useEffect(() => { getUser() }, [])
+  useEffect(() => {
+    getUser()
+  }, [])
 
   async function getUser() {
     const user = await getUserFromCookies()

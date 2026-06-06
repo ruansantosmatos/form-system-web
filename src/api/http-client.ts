@@ -37,7 +37,7 @@ export async function httpClient<T>({ path, options }: ApiRequestOptions): Promi
 
     response = await fetch(`${BASE_URL}${path}`, optionsRequest)
   }
-
+  
   if (!response.ok) throw new ApiRequestError({ message: 'Erro inesperado.', statusCode: response.status })
 
   forwardSetCookies(response, cookieStore)

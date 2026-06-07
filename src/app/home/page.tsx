@@ -22,10 +22,10 @@ export default function Home() {
     getForms()
   }, [])
 
-  async function getForms() {
+  async function getForms(sort?: 'asc' | 'desc') {
     try {
       setIsLoading(true)
-      const response = await Form.getAllForms()
+      const response = await Form.getAllForms({ sort })
 
       setForms(response.data)
       setTimeout(() => setIsLoading(false), 1000)
@@ -55,9 +55,6 @@ export default function Home() {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-          <Button variant="ghost" size="icon" className="text-muted-foreground hidden cursor-pointer sm:flex">
-            <LayoutGrid className="size-5" />
-          </Button>
           <AccountPopover user={user} />
         </div>
       </header>
@@ -81,7 +78,13 @@ export default function Home() {
       )}
       <main className="flex-1 overflow-y-auto">
         <NewFormSection onError={setException} onSuccess={getForms} />
-        <RecentFormsSection forms={forms} isLoading={isLoading} />
+        <RecentFormsSection
+          forms={forms}
+          isLoading={isLoading}
+          onError={setException}
+          onSuccess={getForms}
+          onSortChange={getForms}
+        />
       </main>
     </>
   )

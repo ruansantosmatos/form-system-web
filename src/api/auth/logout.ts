@@ -5,7 +5,7 @@ import { ApiRequestError } from '@/src/utils'
 import type { ApiCustomOptions } from '@/src/types'
 import { deleteAllCookies } from '@/src/utils/delete-cookie-all'
 
-type LogoutCookie = 'user' | 'session_id' | 'access_token' | 'refresh_token' 
+type LogoutCookie = 'user' | 'session_id' | 'access_token' | 'refresh_token'
 
 const LOGOUT_COOKIES: readonly LogoutCookie[] = ['user', 'session_id', 'access_token', 'refresh_token']
 

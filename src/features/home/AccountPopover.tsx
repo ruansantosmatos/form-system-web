@@ -1,9 +1,9 @@
 'use client'
 import { useState } from 'react'
 import { useSignOut } from '@/src/hooks'
+import { LogOut, X } from 'lucide-react'
 import type { SessionUser } from '@/src/types'
 import { Button } from '@/src/components/ui/button'
-import { LogOut, TriangleAlert, X } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/src/components/ui/avatar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/src/components/ui/popover'
 
@@ -15,8 +15,6 @@ interface AccountPopoverProps {
 export function AccountPopover({ user, onManageAccount }: AccountPopoverProps) {
   const [open, setOpen] = useState(false)
   const { signOut, isLoading } = useSignOut()
-  const [showRecoveryWarning, setShowRecoveryWarning] = useState(true)
-
   const fallback = user?.name?.[0]?.toUpperCase() ?? '?'
 
   return (
@@ -51,36 +49,6 @@ export function AccountPopover({ user, onManageAccount }: AccountPopoverProps) {
           >
             Gerenciar sua Conta
           </Button>
-          {showRecoveryWarning && (
-            <div className="w-full space-y-2 rounded-xl border border-amber-200 bg-amber-50/80 p-3 dark:border-amber-800 dark:bg-amber-950/20">
-              <div className="flex items-start gap-2">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-500" />
-                <div className="space-y-1">
-                  <p className="text-xs leading-snug font-medium">
-                    Evite o bloqueio da conta com um e-mail de recuperação
-                  </p>
-                  <p className="text-muted-foreground text-xs leading-relaxed">
-                    Adicione um e-mail de recuperação como backup caso tenha problemas de login
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center justify-end gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowRecoveryWarning(false)}
-                  className="cursor-pointer text-xs font-medium text-indigo-600 transition-colors hover:text-indigo-800 dark:text-indigo-400"
-                >
-                  Dispensar
-                </button>
-                <Button
-                  size="sm"
-                  className="h-7 cursor-pointer rounded-full bg-indigo-600 px-3 text-xs text-white hover:bg-indigo-700"
-                >
-                  Adicionar e-mail de recuperação
-                </Button>
-              </div>
-            </div>
-          )}
         </div>
         <div className="border-t" />
         <div className="p-3">

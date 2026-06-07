@@ -1,10 +1,9 @@
 'use client'
-
-import { useState, useTransition } from 'react'
 import { Form } from '@/src/api/form'
+import { FormDialog } from './FormDialog'
+import { useState, useTransition } from 'react'
 import { ColorfulPlus } from '@/src/components'
 import { type CreateFormValues } from '@/src/schemas/create-form.schema'
-import { FormDialog } from './FormDialog'
 
 interface NewFormSectionProps {
   onSuccess: () => void
@@ -41,13 +40,7 @@ export function NewFormSection({ onError, onSuccess }: NewFormSectionProps) {
           <ColorfulPlus />
         </button>
       </div>
-      <FormDialog 
-        open={open} 
-        mode="create" 
-        onSubmit={onSubmit} 
-        onOpenChange={setOpen} 
-        isPending={isPending} 
-      />
+      <FormDialog open={open} mode="create" onSubmit={onSubmit} onOpenChange={setOpen} isPending={isPending} />
     </section>
   )
 }

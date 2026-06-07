@@ -5,12 +5,14 @@ import type { FormSummary } from '@/src/types'
 import { useState, useTransition } from 'react'
 import { FormThumbnail } from '@/src/components'
 import { Button } from '@/src/components/ui/button'
+import { FormActionsMenu } from './FormActionsMenu'
 import { DeleteFormDialog } from './DeleteFormDialog'
+import { Toggle } from '@/src/components/ui/toggle'
 import { Skeleton } from '@/src/components/ui/skeleton'
 import { Card, CardContent } from '@/src/components/ui/card'
 import { type CreateFormValues } from '@/src/schemas/create-form.schema'
+import { List, ChevronDown, ArrowDownAZ, FileX2, FileIcon } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
-import { List, FolderOpen, ChevronDown, ArrowDownAZ, FileX2, Trash2, MoreVertical, Pencil } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuItem,
@@ -23,17 +25,25 @@ interface RecentFormsSectionProps {
   isLoading?: boolean
   onSuccess: () => void
   onError: (message: string) => void
+  onSortChange: (sort: 'asc' | 'desc' | undefined) => void
 }
 
-export function RecentFormsSection({ forms, isLoading, onSuccess, onError }: RecentFormsSectionProps) {
-  const [formToDelete, setFormToDelete] = useState<FormSummary | null>(null)
-  const [formToEdit, setFormToEdit] = useState<FormSummary | null>(null)
+export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSortChange }: RecentFormsSectionProps) {
   const [editKey, setEditKey] = useState(0)
+  const [isListView, setIsListView] = useState(false)
+  const [isSortedAZ, setIsSortedAZ] = useState(false)
   const [isUpdating, startUpdateTransition] = useTransition()
+  const [formToEdit, setFormToEdit] = useState<FormSummary | null>(null)
+  const [formToDelete, setFormToDelete] = useState<FormSummary | null>(null)
 
   function formatLastOpened(dateStr: string | null, fallback: string): string {
     const date = new Date(dateStr ?? fallback)
     return `Aberto ${date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })}`
+  }
+
+  function handleSortToggle(pressed: boolean) {
+    setIsSortedAZ(pressed)
+    onSortChange(pressed ? 'desc' : undefined)
   }
 
   function handleEditClick(form: FormSummary, event: React.MouseEvent) {
@@ -100,114 +110,121 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError }: Rec
             <div className="flex items-center gap-1">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-muted-foreground size-8 cursor-pointer"
+                  <Toggle
+                    size="default"
+                    variant="indigo"
+                    pressed={isListView}
+                    onPressedChange={setIsListView}
                     aria-label="Visualização em lista"
+                    className="text-muted-foreground size-8 cursor-pointer"
                   >
                     <List className="size-5" />
-                  </Button>
+                  </Toggle>
                 </TooltipTrigger>
                 <TooltipContent>Visualização em lista</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-muted-foreground size-8 cursor-pointer"
+                  <Toggle
+                    size="default"
+                    variant="indigo"
+                    pressed={isSortedAZ}
+                    onPressedChange={handleSortToggle}
                     aria-label="Ordenar de A a Z"
+                    className="text-muted-foreground size-8 cursor-pointer"
                   >
                     <ArrowDownAZ className="size-5" />
-                  </Button>
+                  </Toggle>
                 </TooltipTrigger>
                 <TooltipContent>Ordenar de A a Z</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-muted-foreground size-8 cursor-pointer"
-                    aria-label="Pastas"
-                  >
-                    <FolderOpen className="size-5" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Pastas</TooltipContent>
               </Tooltip>
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        <div
+          className={
+            isListView
+              ? 'flex flex-col divide-y'
+              : 'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
+          }
+        >
           {isLoading ? (
-            Array.from({ length: 3 }).map((_, i) => (
-              <Card key={i} className="gap-0 overflow-hidden rounded-lg py-0">
-                <Skeleton className="aspect-4/3 w-full rounded-none" />
-                <CardContent className="flex flex-col gap-2 px-3 py-2.5">
-                  <Skeleton className="h-3.5 w-4/5" />
-                  <Skeleton className="h-3 w-3/5" />
-                </CardContent>
-              </Card>
-            ))
+            Array.from({ length: 3 }).map((_, i) =>
+              isListView ? (
+                <div key={i} className="flex items-center gap-4 px-2 py-3">
+                  <Skeleton className="size-8 shrink-0 rounded" />
+                  <Skeleton className="h-4 flex-1" />
+                  <Skeleton className="h-3 w-32 shrink-0" />
+                  <Skeleton className="size-8 shrink-0 rounded" />
+                </div>
+              ) : (
+                <Card key={i} className="gap-0 overflow-hidden rounded-lg py-0">
+                  <Skeleton className="aspect-4/3 w-full rounded-none" />
+                  <CardContent className="flex flex-col gap-2 px-3 py-2.5">
+                    <Skeleton className="h-3.5 w-4/5" />
+                    <Skeleton className="h-3 w-3/5" />
+                  </CardContent>
+                </Card>
+              ),
+            )
           ) : forms.length === 0 ? (
-            <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
+            <div
+              className={`${isListView ? '' : 'col-span-full'}flex flex-col items-center justify-center py-16 text-center`}
+            >
               <FileX2 className="text-muted-foreground/30 mb-4 size-12" />
               <p className="text-foreground text-sm font-medium">Nenhum formulário encontrado</p>
             </div>
           ) : (
-            forms.map(form => (
-              <Card
-                key={form.id}
-                className="group cursor-pointer gap-0 rounded-lg py-0 transition-shadow duration-150 hover:shadow-md"
-              >
-                <div className="relative">
-                  <FormThumbnail />
-                  <div className="absolute top-1.5 right-1.5 opacity-100 transition-opacity duration-150 lg:opacity-0 lg:group-hover:opacity-100">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button
-                          onClick={event => event.stopPropagation()}
-                          className="flex cursor-pointer items-center justify-center rounded-sm bg-black/40 p-1 text-white backdrop-blur-sm transition-colors hover:bg-black/60"
-                          aria-label="Opções do formulário"
-                        >
-                          <MoreVertical className="size-4" />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" onCloseAutoFocus={event => event.preventDefault()}>
-                        <DropdownMenuItem
-                          className="cursor-pointer"
-                          onClick={event => { handleEditClick(form, event) }}
-                        >
-                          <Pencil className="size-4" />
-                          Editar
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          variant="destructive"
-                          className="cursor-pointer"
-                          onClick={event => { handleDeleteClick(form, event) }}
-                        >
-                          <Trash2 className="size-4" />
-                          Excluir
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+            forms.map(form =>
+              isListView ? (
+                <div
+                  key={form.id}
+                  className="group hover:bg-muted/50 flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors"
+                >
+                  <div className="flex size-9 shrink-0 items-center justify-center">
+                    <FileIcon className="size-4 text-indigo-600" />
                   </div>
+                  <p className="flex-1 truncate text-sm font-medium">{form.title}</p>
+                  <p className="text-muted-foreground hidden shrink-0 text-xs sm:block">
+                    {form.last_opened_at !== null
+                      ? formatLastOpened(form.last_opened_at, form.updated_at)
+                      : 'Nunca aberto'}
+                  </p>
+                  <FormActionsMenu
+                    triggerClassName="text-muted-foreground flex cursor-pointer items-center justify-center rounded-sm p-1 transition-colors hover:bg-muted"
+                    onEdit={event => handleEditClick(form, event)}
+                    onDelete={event => handleDeleteClick(form, event)}
+                  />
                 </div>
-                <CardContent className="px-3 py-2.5">
-                  <p className="truncate text-xs leading-snug font-medium sm:text-sm">{form.title}</p>
-                  <div className="mt-1 flex items-center gap-1">
-                    <List className="size-3 shrink-0 text-indigo-600 sm:size-3.5" />
-                    <p className="text-muted-foreground truncate text-[10px] sm:text-xs">
-                      {form.last_opened_at !== null
-                        ? formatLastOpened(form.last_opened_at, form.updated_at)
-                        : 'Nunca aberto'}
-                    </p>
+              ) : (
+                <Card
+                  key={form.id}
+                  className="group cursor-pointer gap-0 rounded-lg py-0 transition-shadow duration-150 hover:shadow-md"
+                >
+                  <div className="relative">
+                    <FormThumbnail />
+                    <div className="absolute top-1.5 right-1.5 opacity-100 transition-opacity duration-150 lg:opacity-0 lg:group-hover:opacity-100">
+                      <FormActionsMenu
+                        triggerClassName="flex cursor-pointer items-center justify-center rounded-sm bg-black/40 p-1 text-white backdrop-blur-sm transition-colors hover:bg-black/60"
+                        onEdit={event => handleEditClick(form, event)}
+                        onDelete={event => handleDeleteClick(form, event)}
+                      />
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
-            ))
+                  <CardContent className="px-3 py-2.5">
+                    <p className="truncate text-xs leading-snug font-medium sm:text-sm">{form.title}</p>
+                    <div className="mt-1 flex items-center gap-1">
+                      <List className="size-3 shrink-0 text-indigo-600 sm:size-3.5" />
+                      <p className="text-muted-foreground truncate text-[10px] sm:text-xs">
+                        {form.last_opened_at !== null
+                          ? formatLastOpened(form.last_opened_at, form.updated_at)
+                          : 'Nunca aberto'}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              ),
+            )
           )}
         </div>
       </section>

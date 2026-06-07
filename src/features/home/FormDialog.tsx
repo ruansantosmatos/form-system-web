@@ -89,7 +89,7 @@ export function FormDialog({ open, onOpenChange, mode, defaultValues, onSubmit, 
               disabled={isPending}
               className="cursor-pointer bg-indigo-600 text-white shadow-none hover:bg-indigo-700 disabled:opacity-60"
             >
-              {isEdit ? isPending ? 'Salvando..' : 'Salvar alterações' : isPending ? 'Criando..' : 'Criar formulário'}
+              {isEdit ? (isPending ? 'Salvando..' : 'Salvar alterações') : isPending ? 'Criando..' : 'Criar formulário'}
             </Button>
           </DialogFooter>
         </form>

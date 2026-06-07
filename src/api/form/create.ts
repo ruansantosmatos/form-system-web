@@ -7,9 +7,9 @@ export async function createForm({ title, description }: CreateFormData): Promis
   try {
     const path = '/forms'
     const user = await getUserFromCookies()
-    
+
     if (!user) throw new Error('Usuário não autenticado.')
-    
+
     const user_id = user.id
     const body = JSON.stringify({ user_id, title, description })
     const options: ApiCustomOptions = { method: 'POST', body }

@@ -3,6 +3,8 @@ import { Form } from '@/src/api/form'
 import { FormDialog } from './FormDialog'
 import type { FormSummary } from '@/src/types'
 import { useState, useTransition } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { FormThumbnail } from '@/src/components'
 import { Button } from '@/src/components/ui/button'
 import { FormActionsMenu } from './FormActionsMenu'
@@ -29,6 +31,7 @@ interface RecentFormsSectionProps {
 }
 
 export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSortChange }: RecentFormsSectionProps) {
+  const router = useRouter()
   const [editKey, setEditKey] = useState(0)
   const [isListView, setIsListView] = useState(false)
   const [isSortedAZ, setIsSortedAZ] = useState(false)
@@ -55,6 +58,10 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
   function handleDeleteClick(form: FormSummary, event: React.MouseEvent) {
     event.stopPropagation()
     setFormToDelete(form)
+  }
+
+  function handleFormClick(form: FormSummary) {
+    router.push(`/form/${form.id}`)
   }
 
   function onEditSubmit(data: CreateFormValues) {
@@ -179,12 +186,19 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
               isListView ? (
                 <div
                   key={form.id}
+                  onClick={() => handleFormClick(form)}
                   className="group hover:bg-muted/50 flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors"
                 >
                   <div className="flex size-9 shrink-0 items-center justify-center">
                     <FileIcon className="size-4 text-indigo-600" />
                   </div>
-                  <p className="flex-1 truncate text-sm font-medium">{form.title}</p>
+                  <Link
+                    href={`/form/${form.id}`}
+                    onClick={e => e.stopPropagation()}
+                    className="flex-1 truncate text-sm font-medium"
+                  >
+                    {form.title}
+                  </Link>
                   <p className="text-muted-foreground hidden shrink-0 text-xs sm:block">
                     {form.last_opened_at !== null
                       ? formatLastOpened(form.last_opened_at, form.updated_at)
@@ -199,6 +213,7 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
               ) : (
                 <Card
                   key={form.id}
+                  onClick={() => handleFormClick(form)}
                   className="group cursor-pointer gap-0 rounded-lg py-0 transition-shadow duration-150 hover:shadow-md"
                 >
                   <div className="relative">
@@ -212,7 +227,13 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
                     </div>
                   </div>
                   <CardContent className="px-3 py-2.5">
-                    <p className="truncate text-xs leading-snug font-medium sm:text-sm">{form.title}</p>
+                    <Link
+                      href={`/form/${form.id}`}
+                      onClick={e => e.stopPropagation()}
+                      className="block truncate text-xs leading-snug font-medium sm:text-sm"
+                    >
+                      {form.title}
+                    </Link>
                     <div className="mt-1 flex items-center gap-1">
                       <List className="size-3 shrink-0 text-indigo-600 sm:size-3.5" />
                       <p className="text-muted-foreground truncate text-[10px] sm:text-xs">

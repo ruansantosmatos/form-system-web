@@ -5,13 +5,19 @@ export type Form = {
   description?: string
   published: boolean
   created_at: string
-  updated_at: string
+  updated_at: string | null
   last_opened_at: string | null
 }
 
 export type FormSummary = Pick<
   Form,
-  'id' | 'title' | 'description' | 'published' | 'created_at' | 'updated_at' | 'last_opened_at'
+  | 'id' 
+  | 'title' 
+  | 'description' 
+  | 'published' 
+  | 'created_at' 
+  | 'updated_at' 
+  | 'last_opened_at'
 >
 
 export type CreateFormData = {
@@ -25,6 +31,8 @@ export type CreateFormResponse = {
   user_id: number
   description?: string
 }
+
+export type GetFormByIdResponse = Form
 
 export type GetAllFormsParams = {
   page?: number

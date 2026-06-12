@@ -1,9 +1,12 @@
 'use client'
-import { Fragment, useState } from 'react'
-import type { FieldCategory } from '@/src/types'
-import { AutoResizeTextarea } from '@/src/components'
+import { useAutoSave } from '@/src/hooks'
+import { OptionsEditor } from './OptionsEditor'
 import { Switch } from '@/src/components/ui/switch'
-import { ChevronDown, Copy, EllipsisVertical, ImageIcon, Trash2 } from 'lucide-react'
+import { FieldTypePreview } from './FieldTypePreview'
+import { AutoResizeTextarea } from '@/src/components'
+import { ChevronDown, Copy, Trash2 } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useReducer, useState } from 'react'
+import type { CreateFieldOptionData, FieldCategory, FieldOption } from '@/src/types'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
 import {
   DropdownMenu,
@@ -15,6 +18,12 @@ import {
   DropdownMenuTrigger,
 } from '@/src/components/ui/dropdown-menu'
 
+export type FieldValues = {
+  label: string
+  required: boolean
+  typeId: string
+}
+
 interface FormQuestionCardProps {
   initialLabel?: string
   initialTypeId?: string
@@ -23,6 +32,11 @@ interface FormQuestionCardProps {
   initialRequired?: boolean
   fieldCategories: FieldCategory[]
   onError?: (message: string) => void
+  onLoadOptions?: () => Promise<FieldOption[]>
+  onUpdate?: (values: FieldValues) => Promise<void>
+  onDeleteOption?: (optionId: number) => Promise<void>
+  onCreateOption?: (data: CreateFieldOptionData) => Promise<FieldOption>
+  onUpdateOption?: (optionId: number, data: { label: string; value: string }) => Promise<void>
 }
 
 export function FormQuestionCard({
@@ -30,82 +44,120 @@ export function FormQuestionCard({
   initialLabel = 'Pergunta',
   initialTypeId,
   initialRequired = false,
+  onUpdate,
   onDelete,
   onDuplicate,
+  onError,
+  onCreateOption,
+  onDeleteOption,
+  onUpdateOption,
+  onLoadOptions,
 }: FormQuestionCardProps) {
+  const [fieldOptions, setFieldOptions] = useState<FieldOption[]>([])
+  const { saveStatus, scheduleUpdate } = useAutoSave<FieldValues>({ onError })
 
-  const defaultType = fieldCategories[0]?.fieldTypes[0]
-  
-  const [label, setLabel] = useState(initialLabel)
-  const [required, setRequired] = useState(initialRequired)
-  const [selectedTypeId, setSelectedTypeId] = useState<string>(initialTypeId ?? String(defaultType?.id ?? ''))
+  const [{ label, required, typeId }, dispatch] = useReducer(
+    (prev: FieldValues, patch: Partial<FieldValues>) => ({ ...prev, ...patch }),
+    undefined,
+    (): FieldValues => ({
+      label: initialLabel,
+      required: initialRequired,
+      typeId: initialTypeId ?? String(fieldCategories[0]?.fieldTypes[0]?.id ?? ''),
+    }),
+  )
 
-  const selectedType = fieldCategories
-  .flatMap(cat => cat.fieldTypes)
-  .find(type => String(type.id) === selectedTypeId)
+  const selectedType = useMemo(
+    () => fieldCategories.flatMap(cat => cat.fieldTypes).find(type => String(type.id) === typeId),
+    [fieldCategories, typeId],
+  )
+
+  const isSelectionType = useMemo(
+    () => fieldCategories.find(cat => cat.fieldTypes.some(t => String(t.id) === typeId))?.name === 'Seleção',
+    [fieldCategories, typeId],
+  )
+
+  useEffect(() => {
+    if (!isSelectionType || !onLoadOptions) return
+    onLoadOptions()
+      .then(setFieldOptions)
+      .catch(e => onError?.((e as Error).message))
+  }, [isSelectionType])
+
+  function update(patch: Partial<FieldValues>) {
+    dispatch(patch)
+    const next: FieldValues = { label, required, typeId, ...patch }
+    if (onUpdate) scheduleUpdate(onUpdate, next)
+  }
 
   return (
     <div className="relative rounded-lg border-l-6 border-l-indigo-600 bg-white shadow-sm">
       <div className="px-6 py-5 sm:px-8 sm:py-6">
-        <div className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+          <div className="order-2 min-w-0 flex-1 sm:order-1">
             <AutoResizeTextarea
               value={label}
-              onChange={e => setLabel(e.target.value)}
+              onChange={e => update({ label: e.target.value })}
               placeholder="Pergunta"
-              className="w-full border-b border-b-gray-300 pb-2 text-base font-medium outline-none transition-colors focus:border-b-indigo-500"
+              className="w-full border-b border-b-gray-300 pb-2 font-sans text-base transition-colors outline-none focus:border-b-indigo-500"
             />
           </div>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                className="mt-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-gray-100 hover:text-foreground"
-              >
-                <ImageIcon className="size-4" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">Adicionar imagem</TooltipContent>
-          </Tooltip>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="mt-0.5 flex min-w-45 shrink-0 cursor-pointer items-center gap-2 rounded-sm border border-gray-300 px-3 py-1.5 text-sm transition-colors hover:border-indigo-400 hover:bg-gray-50"
-              >
-                <span className="flex-1 text-left">{selectedType?.name ?? 'Selecionar tipo'}</span>
-                <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-52">
-              <DropdownMenuRadioGroup value={selectedTypeId} onValueChange={setSelectedTypeId}>
-                {fieldCategories.map((category, index) => (
-                  <Fragment key={category.id}>
-                    {index > 0 && <DropdownMenuSeparator />}
-                    <DropdownMenuLabel>{category.name}</DropdownMenuLabel>
-                    {category.fieldTypes.map(type => (
-                      <DropdownMenuRadioItem key={type.id} value={String(type.id)}>
-                        {type.name}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </Fragment>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="mx-1 hidden w-px self-stretch bg-gray-200 sm:order-2 sm:block" />
+          <div className="order-1 w-full sm:order-3 sm:w-auto">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-sm border border-gray-300 px-3 py-1.5 text-sm transition-colors hover:border-indigo-400 hover:bg-gray-50 sm:mt-0.5 sm:w-auto sm:min-w-45 sm:shrink-0"
+                >
+                  <span className="flex-1 text-left">{selectedType?.name ?? 'Selecionar tipo'}</span>
+                  <ChevronDown className="text-muted-foreground size-4 shrink-0" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuRadioGroup value={typeId} onValueChange={typeId => update({ typeId })}>
+                  {fieldCategories.map((category, index) => (
+                    <Fragment key={category.id}>
+                      {index > 0 && <DropdownMenuSeparator />}
+                      <DropdownMenuLabel>{category.name}</DropdownMenuLabel>
+                      {category.fieldTypes.map(type => (
+                        <DropdownMenuRadioItem key={type.id} value={String(type.id)}>
+                          {type.name}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </Fragment>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
-        <div className="mt-4 border-b border-dashed border-b-gray-300 pb-2">
-          <p className="select-none text-sm text-muted-foreground/60 italic">
-            {selectedType?.name ?? 'Resposta'}
-          </p>
+        <div className="mt-4">
+          {isSelectionType ? (
+            <OptionsEditor
+              onError={onError}
+              options={fieldOptions}
+              typeName={selectedType?.name}
+              onLoadOptions={onLoadOptions}
+              onCreateOption={onCreateOption}
+              onDeleteOption={onDeleteOption}
+              onUpdateOption={onUpdateOption}
+            />
+          ) : (
+            <FieldTypePreview typeName={selectedType?.name} />
+          )}
         </div>
         <div className="mt-3 flex items-center justify-end gap-1">
+          {saveStatus !== 'idle' && (
+            <p className="text-muted-foreground mr-auto text-xs">
+              {saveStatus === 'saving' ? 'Salvando…' : 'Alterações salvas'}
+            </p>
+          )}
           <Tooltip>
             <TooltipTrigger asChild>
               <button
                 type="button"
                 onClick={onDuplicate}
-                className="flex size-7 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-gray-100 hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors hover:bg-gray-100"
               >
                 <Copy className="size-4" />
               </button>
@@ -117,7 +169,7 @@ export function FormQuestionCard({
               <button
                 type="button"
                 onClick={onDelete}
-                className="flex size-7 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-500"
+                className="text-muted-foreground flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors hover:bg-red-50 hover:text-red-500"
               >
                 <Trash2 className="size-4" />
               </button>
@@ -125,8 +177,8 @@ export function FormQuestionCard({
             <TooltipContent side="bottom">Excluir pergunta</TooltipContent>
           </Tooltip>
           <div className="ml-2 flex items-center gap-2 border-l border-gray-200 pl-3">
-            <span className="text-sm text-muted-foreground">Obrigatória</span>
-            <Switch checked={required} onCheckedChange={setRequired} />
+            <span className="text-muted-foreground text-sm">Obrigatória</span>
+            <Switch checked={required} onCheckedChange={required => update({ required })} />
           </div>
         </div>
       </div>

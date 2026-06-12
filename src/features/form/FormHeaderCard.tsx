@@ -28,14 +28,14 @@ export function FormHeaderCard({ formId, title = '', description = '', onError }
           value={values.title}
           onChange={e => handleChange('title', e.target.value)}
           placeholder="Título do formulário"
-          className="border-b border-b-gray-400 pb-2 text-2xl outline-none transition-colors focus:border-b-gray-400"
+          className="border-b border-b-gray-400 pb-2 text-2xl transition-colors outline-none focus:border-b-gray-400"
         />
         <AutoResizeTextarea
           maxLength={200}
           value={values.description}
           onChange={e => handleChange('description', e.target.value)}
           placeholder="Descrição do formulário"
-          className="mt-3 border-b border-b-gray-400 pb-1 text-sm text-muted-foreground outline-none transition-colors focus:border-b-gray-400"
+          className="text-muted-foreground mt-3 border-b border-b-gray-400 pb-1 text-sm transition-colors outline-none focus:border-b-gray-400"
         />
         {saveStatus !== 'idle' && (
           <p className="text-muted-foreground mt-3 text-right text-xs">

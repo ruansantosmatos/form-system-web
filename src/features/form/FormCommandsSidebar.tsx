@@ -31,7 +31,7 @@ export function FormCommandsSidebar({ onAddSection, onAddQuestion }: FormCommand
               <TooltipTrigger asChild>
                 <button
                   onClick={onClick}
-                  className="flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-gray-100 hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground flex size-9 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-gray-100"
                 >
                   <Icon className="size-5" />
                 </button>

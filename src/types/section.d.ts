@@ -49,3 +49,28 @@ export type CreateFieldData = {
 }
 
 export type CreateFieldResponse = SectionField
+
+export type UpdateFieldItem = {
+  id: number
+  category_id?: number
+  type_id?: number
+  label?: string
+  required?: boolean
+  order?: number
+}
+
+export type CreateFieldOptionData = {
+  label: string
+  value: string
+}
+
+export type FieldOption = {
+  id: number
+  field_id: number
+  label: string
+  value: string
+  created_at: string | null
+  updated_at: string | null
+}
+
+export type CreateFieldOptionResponse = FieldOption

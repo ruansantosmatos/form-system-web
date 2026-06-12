@@ -11,13 +11,7 @@ export type Form = {
 
 export type FormSummary = Pick<
   Form,
-  | 'id' 
-  | 'title' 
-  | 'description' 
-  | 'published' 
-  | 'created_at' 
-  | 'updated_at' 
-  | 'last_opened_at'
+  'id' | 'title' | 'description' | 'published' | 'created_at' | 'updated_at' | 'last_opened_at'
 >
 
 export type CreateFormData = {

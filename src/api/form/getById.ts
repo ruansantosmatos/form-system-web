@@ -11,7 +11,8 @@ export async function getFormById(id: number): Promise<GetFormByIdResponse> {
     const response = await httpClient<GetFormByIdResponse>({ path, options })
     return response as GetFormByIdResponse
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 403) throw new Error('Sem permissão para acessar este formulário.')
+    if (error instanceof ApiRequestError && error.status === 403)
+      throw new Error('Sem permissão para acessar este formulário.')
     if (error instanceof ApiRequestError && error.status === 404) throw new Error('Formulário não encontrado.')
     throw new Error('Falha ao buscar formulário.')
   }

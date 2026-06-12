@@ -5,9 +5,9 @@ import { FormHeaderCard } from './FormHeaderCard'
 import { Section as SectionApi } from '@/src/api/section'
 import { FormCommandsSidebar } from './FormCommandsSidebar'
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
+import type { CreateSectionData, FieldCategory, Section } from '@/src/types'
 import { FormSectionCard, type FormSectionCardHandle } from './FormSectionCard'
 import { Alert, AlertTitle, AlertDescription } from '@/src/components/ui/alert'
-import type { CreateSectionData, FieldCategory, Section, SectionWithFields } from '@/src/types'
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 
 interface FormPageContentProps {
@@ -25,7 +25,6 @@ export function FormPageContent({
   fieldCategories = [],
   initialSections = [],
 }: FormPageContentProps) {
-  
   const [exception, setException] = useState<string | null>(null)
   const [sections, setSections] = useState<Section[]>(initialSections)
   const sectionRefs = useRef<Map<number, FormSectionCardHandle>>(new Map())
@@ -95,12 +94,7 @@ export function FormPageContent({
         </Alert>
       )}
       <div className="mx-auto max-w-2xl space-y-4">
-        <FormHeaderCard
-          formId={formId}
-          title={title}
-          description={description}
-          onError={setException}
-        />
+        <FormHeaderCard formId={formId} title={title} description={description} onError={setException} />
         <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={sections.map(s => s.id)} strategy={verticalListSortingStrategy}>
             <div className="space-y-4">
@@ -113,6 +107,7 @@ export function FormPageContent({
                   }}
                   formId={formId}
                   section={section}
+                  totalSections={sections.length}
                   fieldCategories={fieldCategories}
                   onDelete={() => handleDeleteSection(section.id)}
                   onError={setException}
@@ -122,10 +117,7 @@ export function FormPageContent({
           </SortableContext>
         </DndContext>
       </div>
-      <FormCommandsSidebar
-        onAddSection={handleAddSection}
-        onAddQuestion={handleSidebarAddQuestion}
-      />
+      <FormCommandsSidebar onAddSection={handleAddSection} onAddQuestion={handleSidebarAddQuestion} />
     </div>
   )
 }

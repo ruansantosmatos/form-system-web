@@ -1,11 +1,9 @@
 'use client'
-
-import { type LucideIcon, CirclePlus, Image, Rows2 } from 'lucide-react'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
+import { type LucideIcon, CirclePlus, Star, Palette, Eye, Rows2 } from 'lucide-react'
 
 interface Command {
-  icon: LucideIcon
   label: string
+  icon: LucideIcon
   onClick?: () => void
 }
 
@@ -15,32 +13,29 @@ interface FormCommandsSidebarProps {
 }
 
 export function FormCommandsSidebar({ onAddSection, onAddQuestion }: FormCommandsSidebarProps) {
-  const COMMANDS: Command[] = [
-    { icon: CirclePlus, label: 'Adicionar pergunta', onClick: onAddQuestion },
-    { icon: Image, label: 'Adicionar imagem' },
-    { icon: Rows2, label: 'Adicionar seção', onClick: onAddSection },
-  ]
+ const ITEMS: Command[] = [
+  { icon: CirclePlus, label: 'Nova pergunta', onClick: onAddQuestion },
+  { icon: Rows2, label: 'Nova seção', onClick: onAddSection },
+  { icon: Star, label: 'Favoritar' },
+  { icon: Palette, label: 'Tema' },
+  { icon: Eye, label: 'Visualizar' },
+]
 
   return (
-    <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
-      <div className="flex items-center gap-1 rounded-full border border-gray-100 bg-white px-2 py-1.5 shadow-lg">
-        {COMMANDS.map(({ icon: Icon, label, onClick }, index) => (
-          <div key={label} className="flex items-center">
-            {index > 0 && <div className="mx-1 h-5 w-px bg-gray-200" />}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  onClick={onClick}
-                  className="text-muted-foreground hover:text-foreground flex size-9 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-gray-100"
-                >
-                  <Icon className="size-5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="top">{label}</TooltipContent>
-            </Tooltip>
-          </div>
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-200 bg-white sm:hidden">
+      <div className="flex items-center justify-around px-1 py-2">
+        {ITEMS.map(({ icon: Icon, label, onClick }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={onClick}
+            className="text-muted-foreground hover:text-indigo-600 flex flex-1 cursor-pointer flex-col items-center gap-1 py-1 transition-colors"
+          >
+            <Icon className="size-5" />
+            <span className="text-[10px] leading-tight">{label}</span>
+          </button>
         ))}
       </div>
-    </div>
+    </nav>
   )
 }

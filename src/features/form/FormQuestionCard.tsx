@@ -1,10 +1,12 @@
 'use client'
+import { CSS } from '@dnd-kit/utilities'
+import { useSortable } from '@dnd-kit/sortable'
 import { useAutoSave } from '@/src/hooks'
 import { OptionsEditor } from './OptionsEditor'
 import { Switch } from '@/src/components/ui/switch'
 import { FieldTypePreview } from './FieldTypePreview'
 import { AutoResizeTextarea } from '@/src/components'
-import { ChevronDown, Copy, Trash2 } from 'lucide-react'
+import { ChevronDown, Copy, GripVertical, Trash2 } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useReducer, useState } from 'react'
 import type { CreateFieldOptionData, FieldCategory, FieldOption } from '@/src/types'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
@@ -25,6 +27,7 @@ export type FieldValues = {
 }
 
 interface FormQuestionCardProps {
+  id: number
   initialLabel?: string
   initialTypeId?: string
   onDelete?: () => void
@@ -40,6 +43,7 @@ interface FormQuestionCardProps {
 }
 
 export function FormQuestionCard({
+  id,
   fieldCategories,
   initialLabel = 'Pergunta',
   initialTypeId,
@@ -53,6 +57,7 @@ export function FormQuestionCard({
   onUpdateOption,
   onLoadOptions,
 }: FormQuestionCardProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
   const [fieldOptions, setFieldOptions] = useState<FieldOption[]>([])
   const { saveStatus, scheduleUpdate } = useAutoSave<FieldValues>({ onError })
 
@@ -78,9 +83,7 @@ export function FormQuestionCard({
 
   useEffect(() => {
     if (!isSelectionType || !onLoadOptions) return
-    onLoadOptions()
-      .then(setFieldOptions)
-      .catch(e => onError?.((e as Error).message))
+    onLoadOptions().then(setFieldOptions).catch(e => onError?.((e as Error).message))
   }, [isSelectionType])
 
   function update(patch: Partial<FieldValues>) {
@@ -90,7 +93,20 @@ export function FormQuestionCard({
   }
 
   return (
-    <div className="relative rounded-lg border-l-6 border-l-indigo-600 bg-white shadow-sm">
+    <div
+      ref={setNodeRef}
+      suppressHydrationWarning
+      style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}
+      className="group/card relative rounded-lg border-l-6 border-l-indigo-600 bg-white shadow-sm"
+    >
+      <button
+        {...attributes}
+        {...listeners}
+        suppressHydrationWarning
+        className="text-muted-foreground hover:text-foreground absolute top-3 right-3 cursor-grab opacity-0 transition-opacity group-hover/card:opacity-100 active:cursor-grabbing"
+      >
+        <GripVertical className="size-4" />
+      </button>
       <div className="px-6 py-5 sm:px-8 sm:py-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
           <div className="order-2 min-w-0 flex-1 sm:order-1">

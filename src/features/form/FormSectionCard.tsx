@@ -2,12 +2,24 @@
 import { CSS } from '@dnd-kit/utilities'
 import { useAutoSave } from '@/src/hooks'
 import { useSortable } from '@dnd-kit/sortable'
+import { Button } from '@/src/components/ui/button'
 import { AutoResizeTextarea } from '@/src/components'
 import { Section as SectionApi } from '@/src/api/section'
 import { CirclePlus, Copy, GripVertical, Trash2 } from 'lucide-react'
 import { FormQuestionCard, type FieldValues } from './FormQuestionCard'
 import { useState, useEffect, useImperativeHandle, type Ref } from 'react'
+import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
+import { restrictToVerticalAxis, restrictToWindowEdges } from '@dnd-kit/modifiers'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
+import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/src/components/ui/dialog'
 import type {
   CreateFieldData,
   CreateFieldOptionData,
@@ -23,12 +35,14 @@ export interface FormSectionCardHandle {
 
 type QuestionEntry = {
   key: number
+  order: number
   initialLabel?: string
   initialTypeId?: string
   initialRequired?: boolean
 }
 
 interface FormSectionCardProps {
+  order: number
   formId: number
   totalSections: number
   onDelete?: () => void
@@ -40,8 +54,8 @@ interface FormSectionCardProps {
 }
 
 export function FormSectionCard({
-  ref,
   formId,
+  order,
   section,
   totalSections,
   fieldCategories,
@@ -55,12 +69,11 @@ export function FormSectionCard({
   })
 
   const [questions, setQuestions] = useState<QuestionEntry[]>([])
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
 
   const { saveStatus, scheduleUpdate } = useAutoSave<typeof values>({ onError })
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: section.id })
-
-  useImperativeHandle(ref, () => ({ addQuestion: handleAddQuestion }))
 
   useEffect(() => {
     getSectionFields()
@@ -73,6 +86,7 @@ export function FormSectionCard({
   function toQuestionEntry(field: SectionField): QuestionEntry {
     return {
       key: field.id,
+      order: field.order,
       initialLabel: field.label,
       initialTypeId: String(field.type_id),
       initialRequired: field.required,
@@ -98,6 +112,14 @@ export function FormSectionCard({
 
   function handleDeleteOption(fieldId: number) {
     return (optionId: number) => SectionApi.deleteFieldOption(formId, section.id, fieldId, optionId)
+  }
+
+  function handleDeleteClick() {
+    if (questions.length > 0) {
+      setDeleteConfirmOpen(true)
+    } else {
+      onDelete?.()
+    }
   }
 
   function handleUpdateOption(fieldId: number) {
@@ -146,6 +168,25 @@ export function FormSectionCard({
     }
   }
 
+  async function handleFieldDragEnd(event: DragEndEvent) {
+    try {
+      const { active, over } = event
+      if (!over || active.id === over.id) return
+  
+      const oldIndex = questions.findIndex(q => q.key === active.id)
+      const newIndex = questions.findIndex(q => q.key === over.id)
+  
+      const reordered = arrayMove(questions, oldIndex, newIndex)
+      setQuestions(reordered)
+
+      const payload: UpdateFieldItem[] = reordered.map((q, index) => ({ id: q.key, order: index + 1 }))      
+      await SectionApi.updateFields(formId, section.id, payload)
+    } catch (error) {
+      const exception = (error as Error).message
+      onError?.(exception)
+    }
+  }
+
   async function handleAddQuestion() {
     try {
       const defaultCategory = fieldCategories[0]
@@ -155,7 +196,7 @@ export function FormSectionCard({
       const label = 'Pergunta'
 
       const type_id = defaultType?.id
-      const order = questions.length + 1
+      const order = questions.length > 0 ? Math.max(...questions.map(q => q.order)) + 1 : 1
       const category_id = defaultCategory.id
 
       if (!defaultCategory || !defaultType) return
@@ -175,8 +216,8 @@ export function FormSectionCard({
       suppressHydrationWarning
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}
     >
-      <span className="mb-2 inline-flex items-center rounded-full bg-indigo-600 px-3 py-1 text-xs font-medium text-white select-none">
-        Seção {section.order} de {totalSections}
+      <span className="mb-2 inline-flex select-none items-center rounded-full bg-indigo-600 px-3 py-1 text-xs font-medium text-white">
+        Seção {order} de {totalSections}
       </span>
       <div className="group/card relative overflow-hidden rounded-lg border-l-6 border-l-indigo-600 bg-white shadow-sm">
         <button
@@ -206,7 +247,7 @@ export function FormSectionCard({
                 {saveStatus === 'saving' ? 'Salvando…' : 'Alterações salvas'}
               </p>
             )}
-            <div className="flex w-full items-center justify-end gap-1 opacity-0 transition-opacity group-focus-within/card:opacity-100">
+            <div className="flex w-full items-center justify-end gap-1">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
@@ -235,7 +276,7 @@ export function FormSectionCard({
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    onClick={onDelete}
+                    onClick={handleDeleteClick}
                     className="text-muted-foreground flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors hover:bg-red-50 hover:text-red-500"
                   >
                     <Trash2 className="size-4" />
@@ -248,25 +289,65 @@ export function FormSectionCard({
         </div>
       </div>
       {questions.length > 0 && (
-        <div className="mt-4 space-y-4">
-          {questions.map(q => (
-            <FormQuestionCard
-              key={q.key}
-              onError={onError}
-              initialLabel={q.initialLabel}
-              initialTypeId={q.initialTypeId}
-              fieldCategories={fieldCategories}
-              initialRequired={q.initialRequired}
-              onLoadOptions={handleLoadOptions(q.key)}
-              onCreateOption={handleCreateOption(q.key)}
-              onDeleteOption={handleDeleteOption(q.key)}
-              onUpdateOption={handleUpdateOption(q.key)}
-              onDelete={() => handleDeleteQuestion(q.key)}
-              onUpdate={(values: FieldValues) => handleUpdateQuestion(q.key, values)}
-            />
-          ))}
-        </div>
+        <DndContext
+          onDragEnd={handleFieldDragEnd}
+          collisionDetection={closestCenter}
+          modifiers={[restrictToVerticalAxis, restrictToWindowEdges]}
+        >
+          <SortableContext
+            items={questions.map(q => q.key)} 
+            strategy={verticalListSortingStrategy}
+          >
+            <div className="mt-4 space-y-4">
+              {questions.map(q => (
+                <FormQuestionCard
+                  key={q.key}
+                  id={q.key}
+                  onError={onError}
+                  initialLabel={q.initialLabel}
+                  initialTypeId={q.initialTypeId}
+                  fieldCategories={fieldCategories}
+                  initialRequired={q.initialRequired}
+                  onLoadOptions={handleLoadOptions(q.key)}
+                  onCreateOption={handleCreateOption(q.key)}
+                  onDeleteOption={handleDeleteOption(q.key)}
+                  onUpdateOption={handleUpdateOption(q.key)}
+                  onDelete={() => handleDeleteQuestion(q.key)}
+                  onUpdate={(values: FieldValues) => handleUpdateQuestion(q.key, values)}
+                />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
       )}
+      <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <DialogContent showCloseButton={false} className="sm:max-w-sm">
+          <DialogHeader className="items-center text-center">
+            <div className="bg-destructive/10 mb-1 flex size-12 items-center justify-center rounded-full">
+              <Trash2 className="text-destructive size-5" />
+            </div>
+            <DialogTitle>Excluir a seção e as perguntas?</DialogTitle>
+            <DialogDescription>
+              Se você excluir uma seção, as perguntas e respostas presentes nela também serão excluídas.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" className="cursor-pointer" onClick={() => setDeleteConfirmOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              className="bg-destructive hover:bg-destructive/85 focus-visible:ring-destructive/30 cursor-pointer text-white"
+              onClick={() => {
+                setDeleteConfirmOpen(false)
+                onDelete?.()
+              }}
+            >
+              <Trash2 className="size-4" />
+              Sim, excluir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

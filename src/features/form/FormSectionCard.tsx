@@ -172,14 +172,14 @@ export function FormSectionCard({
     try {
       const { active, over } = event
       if (!over || active.id === over.id) return
-  
+
       const oldIndex = questions.findIndex(q => q.key === active.id)
       const newIndex = questions.findIndex(q => q.key === over.id)
-  
+
       const reordered = arrayMove(questions, oldIndex, newIndex)
       setQuestions(reordered)
 
-      const payload: UpdateFieldItem[] = reordered.map((q, index) => ({ id: q.key, order: index + 1 }))      
+      const payload: UpdateFieldItem[] = reordered.map((q, index) => ({ id: q.key, order: index + 1 }))
       await SectionApi.updateFields(formId, section.id, payload)
     } catch (error) {
       const exception = (error as Error).message
@@ -216,7 +216,7 @@ export function FormSectionCard({
       suppressHydrationWarning
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}
     >
-      <span className="mb-2 inline-flex select-none items-center rounded-full bg-indigo-600 px-3 py-1 text-xs font-medium text-white">
+      <span className="mb-2 inline-flex items-center rounded-full bg-indigo-600 px-3 py-1 text-xs font-medium text-white select-none">
         Seção {order} de {totalSections}
       </span>
       <div className="group/card relative overflow-hidden rounded-lg border-l-6 border-l-indigo-600 bg-white shadow-sm">
@@ -294,10 +294,7 @@ export function FormSectionCard({
           collisionDetection={closestCenter}
           modifiers={[restrictToVerticalAxis, restrictToWindowEdges]}
         >
-          <SortableContext
-            items={questions.map(q => q.key)} 
-            strategy={verticalListSortingStrategy}
-          >
+          <SortableContext items={questions.map(q => q.key)} strategy={verticalListSortingStrategy}>
             <div className="mt-4 space-y-4">
               {questions.map(q => (
                 <FormQuestionCard

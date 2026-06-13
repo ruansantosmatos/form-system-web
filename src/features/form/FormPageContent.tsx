@@ -68,10 +68,10 @@ export function FormPageContent({
     try {
       const { active, over } = event
       if (!over || active.id === over.id) return
-  
+
       const oldIndex = sections.findIndex(s => s.id === active.id)
       const newIndex = sections.findIndex(s => s.id === over.id)
-  
+
       const reordered = arrayMove(sections, oldIndex, newIndex)
       setSections(reordered)
       const reorderedPayload = reordered.map((section, index) => ({ id: section.id, order: index + 1 }))
@@ -108,13 +108,12 @@ export function FormPageContent({
         </Alert>
       )}
       <div className="mx-auto max-w-2xl space-y-4">
-        <FormHeaderCard 
-          title={title} 
-          formId={formId} 
-          description={description} 
-          onError={setException} 
-        />
-        <DndContext collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis, restrictToWindowEdges]} onDragEnd={handleDragEnd}>
+        <FormHeaderCard title={title} formId={formId} description={description} onError={setException} />
+        <DndContext
+          collisionDetection={closestCenter}
+          modifiers={[restrictToVerticalAxis, restrictToWindowEdges]}
+          onDragEnd={handleDragEnd}
+        >
           <SortableContext items={sections.map(s => s.id)} strategy={verticalListSortingStrategy}>
             <div className="space-y-4">
               {sections.map((section, index) => (

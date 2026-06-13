@@ -83,7 +83,9 @@ export function FormQuestionCard({
 
   useEffect(() => {
     if (!isSelectionType || !onLoadOptions) return
-    onLoadOptions().then(setFieldOptions).catch(e => onError?.((e as Error).message))
+    onLoadOptions()
+      .then(setFieldOptions)
+      .catch(e => onError?.((e as Error).message))
   }, [isSelectionType])
 
   function update(patch: Partial<FieldValues>) {

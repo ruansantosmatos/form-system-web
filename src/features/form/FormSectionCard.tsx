@@ -2,7 +2,7 @@
 import { useAutoSave } from '@/src/hooks'
 import { Button } from '@/src/components/ui/button'
 import { AutoResizeTextarea } from '@/src/components'
-import { useState, useEffect, type Ref } from 'react'
+import { useState, useEffect, useImperativeHandle, type Ref } from 'react'
 import { Section as SectionApi } from '@/src/api/section'
 import { FormQuestionCard, type FieldValues } from './FormQuestionCard'
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
@@ -35,6 +35,7 @@ import {
 
 export interface FormSectionCardHandle {
   addQuestion: () => void
+  refreshFields: () => void
 }
 
 type QuestionEntry = {
@@ -66,6 +67,7 @@ export function FormSectionCard({
   onError,
   onDelete,
   onDuplicate,
+  ref,
 }: FormSectionCardProps) {
   const [values, setValues] = useState({
     title: section.title ?? 'Seção sem título',
@@ -80,6 +82,11 @@ export function FormSectionCard({
   useEffect(() => {
     getSectionFields()
   }, [section.id])
+
+  useImperativeHandle(ref, () => ({
+    addQuestion: handleAddQuestion,
+    refreshFields: getSectionFields,
+  }))
 
   function getCategoryByTypeId(typeId: string) {
     return fieldCategories.find(cat => cat.fieldTypes.some(t => String(t.id) === typeId))

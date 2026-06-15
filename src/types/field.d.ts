@@ -10,3 +10,18 @@ export type FieldCategory = {
 }
 
 export type GetFieldCategoriesResponse = FieldCategory[]
+
+export type FormField = {
+  id: number
+  form_id: number | null
+  section_id: number | null
+  category_id: number
+  type_id: number
+  label: string
+  required: boolean
+  order: number
+  created_at: string | null
+  updated_at: string | null
+}
+
+export type GetFormFieldsResponse = FormField[]

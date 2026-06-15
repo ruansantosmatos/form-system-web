@@ -1,12 +1,7 @@
 'use server'
 import { httpClient } from '../http-client'
 import { ApiRequestError } from '@/src/utils'
-import type { ApiCustomOptions } from '@/src/types'
-
-export type UpdateFieldOptionData = {
-  label: string
-  value: string
-}
+import type { ApiCustomOptions, UpdateFieldOptionData } from '@/src/types'
 
 export async function updateFieldOption(
   formId: number,

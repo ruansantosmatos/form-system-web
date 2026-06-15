@@ -64,6 +64,11 @@ export type CreateFieldOptionData = {
   value: string
 }
 
+export type UpdateFieldOptionData = {
+  label: string
+  value: string
+}
+
 export type FieldOption = {
   id: number
   field_id: number

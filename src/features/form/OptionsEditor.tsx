@@ -1,7 +1,7 @@
 'use client'
 import { X } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { useAutoSave } from '@/src/hooks'
+import { useEffect, useState } from 'react'
 import type { CreateFieldOptionData, FieldOption } from '@/src/types'
 
 type OptionEntry = {

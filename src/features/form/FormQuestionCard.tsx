@@ -1,8 +1,8 @@
 'use client'
 import { CSS } from '@dnd-kit/utilities'
-import { useSortable } from '@dnd-kit/sortable'
 import { useAutoSave } from '@/src/hooks'
 import { OptionsEditor } from './OptionsEditor'
+import { useSortable } from '@dnd-kit/sortable'
 import { Switch } from '@/src/components/ui/switch'
 import { FieldTypePreview } from './FieldTypePreview'
 import { AutoResizeTextarea } from '@/src/components'
@@ -57,9 +57,9 @@ export function FormQuestionCard({
   onUpdateOption,
   onLoadOptions,
 }: FormQuestionCardProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
   const [fieldOptions, setFieldOptions] = useState<FieldOption[]>([])
   const { saveStatus, scheduleUpdate } = useAutoSave<FieldValues>({ onError })
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
 
   const [{ label, required, typeId }, dispatch] = useReducer(
     (prev: FieldValues, patch: Partial<FieldValues>) => ({ ...prev, ...patch }),

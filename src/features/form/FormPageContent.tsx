@@ -5,12 +5,10 @@ import { useRef, useState, useEffect } from 'react'
 import { useFormCommands } from './FormCommandsContext'
 import { Section as SectionApi } from '@/src/api/section'
 import { FormCommandsSidebar } from './FormCommandsSidebar'
-import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
-import type { CreateSectionData, FieldCategory, Section } from '@/src/types'
+import { ReorderSectionsDialog } from './ReorderSectionsDialog'
+import type { FieldCategory, Section } from '@/src/types'
 import { FormSectionCard, type FormSectionCardHandle } from './FormSectionCard'
 import { Alert, AlertTitle, AlertDescription } from '@/src/components/ui/alert'
-import { restrictToVerticalAxis, restrictToWindowEdges } from '@dnd-kit/modifiers'
-import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 
 interface FormPageContentProps {
   formId: number
@@ -30,6 +28,7 @@ export function FormPageContent({
   const { register } = useFormCommands()
   const [exception, setException] = useState<string | null>(null)
   const [sections, setSections] = useState<Section[]>(initialSections)
+  const [reorderOpen, setReorderOpen] = useState(false)
   const sectionRefs = useRef<Map<number, FormSectionCardHandle>>(new Map())
   const sectionsRef = useRef(sections)
 
@@ -45,7 +44,7 @@ export function FormPageContent({
     try {
       const current = sectionsRef.current
       const order = current.length > 0 ? Math.max(...current.map(s => s.order)) + 1 : 1
-      const data: CreateSectionData = { order, title: 'Seção sem título', description: 'Sem descrição' }
+      const data = { order, title: 'Seção sem título', description: 'Sem descrição' }
       const section = await SectionApi.createSection(formId, data)
       setSections(prev => [...prev, { ...section, fields: [] }])
     } catch (error) {
@@ -59,26 +58,17 @@ export function FormPageContent({
       const updated = await SectionApi.getSectionsByFormId(formId)
       setSections(updated)
     } catch (error) {
-      const exception = (error as Error).message
-      setException(exception)
+      setException((error as Error).message)
     }
   }
 
-  async function handleDragEnd(event: DragEndEvent) {
+  async function handleReorderSave(reordered: Section[]) {
     try {
-      const { active, over } = event
-      if (!over || active.id === over.id) return
-
-      const oldIndex = sections.findIndex(s => s.id === active.id)
-      const newIndex = sections.findIndex(s => s.id === over.id)
-
-      const reordered = arrayMove(sections, oldIndex, newIndex)
+      const payload = reordered.map((s, i) => ({ id: s.id, order: i + 1 }))
+      await SectionApi.updateSections(formId, payload)
       setSections(reordered)
-      const reorderedPayload = reordered.map((section, index) => ({ id: section.id, order: index + 1 }))
-      await SectionApi.updateSections(formId, reorderedPayload)
     } catch (error) {
-      const exception = (error as Error).message
-      setException(exception)
+      setException((error as Error).message)
     }
   }
 
@@ -108,31 +98,35 @@ export function FormPageContent({
         </Alert>
       )}
       <div className="mx-auto max-w-2xl space-y-4">
-        <FormHeaderCard title={title} formId={formId} description={description} onError={setException} />
-        <DndContext
-          collisionDetection={closestCenter}
-          modifiers={[restrictToVerticalAxis, restrictToWindowEdges]}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext items={sections.map(s => s.id)} strategy={verticalListSortingStrategy}>
-            <div className="space-y-4">
-              {sections.map((section, index) => (
-                <FormSectionCard
-                  order={index + 1}
-                  key={section.id}
-                  formId={formId}
-                  section={section}
-                  totalSections={sections.length}
-                  fieldCategories={fieldCategories}
-                  onDelete={() => handleDeleteSection(section.id)}
-                  onError={setException}
-                />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
+        <FormHeaderCard
+          title={title}
+          formId={formId}
+          description={description}
+          onError={setException}
+          onReorder={() => setReorderOpen(true)}
+        />
+        <div className="space-y-4">
+          {sections.map((section, index) => (
+            <FormSectionCard
+              order={index + 1}
+              key={section.id}
+              formId={formId}
+              section={section}
+              onError={setException}
+              totalSections={sections.length}
+              fieldCategories={fieldCategories}
+              onDelete={() => handleDeleteSection(section.id)}
+            />
+          ))}
+        </div>
       </div>
       <FormCommandsSidebar onAddSection={handleAddSection} onAddQuestion={handleSidebarAddQuestion} />
+      <ReorderSectionsDialog
+        open={reorderOpen}
+        sections={sections}
+        onSave={handleReorderSave}
+        onOpenChange={setReorderOpen}
+      />
     </div>
   )
 }

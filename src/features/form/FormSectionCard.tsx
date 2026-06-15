@@ -1,15 +1,13 @@
 'use client'
-import { CSS } from '@dnd-kit/utilities'
 import { useAutoSave } from '@/src/hooks'
-import { useSortable } from '@dnd-kit/sortable'
 import { Button } from '@/src/components/ui/button'
 import { AutoResizeTextarea } from '@/src/components'
+import { useState, useEffect, type Ref } from 'react'
 import { Section as SectionApi } from '@/src/api/section'
-import { CirclePlus, Copy, GripVertical, Trash2 } from 'lucide-react'
 import { FormQuestionCard, type FieldValues } from './FormQuestionCard'
-import { useState, useEffect, useImperativeHandle, type Ref } from 'react'
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { restrictToVerticalAxis, restrictToWindowEdges } from '@dnd-kit/modifiers'
+import { CirclePlus, Copy, MoreVertical, Trash2 } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import {
@@ -28,6 +26,12 @@ import type {
   SectionWithFields,
   UpdateFieldItem,
 } from '@/src/types'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/src/components/ui/dropdown-menu'
 
 export interface FormSectionCardHandle {
   addQuestion: () => void
@@ -72,8 +76,6 @@ export function FormSectionCard({
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
 
   const { saveStatus, scheduleUpdate } = useAutoSave<typeof values>({ onError })
-
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: section.id })
 
   useEffect(() => {
     getSectionFields()
@@ -211,23 +213,11 @@ export function FormSectionCard({
   }
 
   return (
-    <div
-      ref={setNodeRef}
-      suppressHydrationWarning
-      style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}
-    >
+    <div>
       <span className="mb-2 inline-flex items-center rounded-full bg-indigo-600 px-3 py-1 text-xs font-medium text-white select-none">
         Seção {order} de {totalSections}
       </span>
       <div className="group/card relative overflow-hidden rounded-lg border-l-6 border-l-indigo-600 bg-white shadow-sm">
-        <button
-          {...attributes}
-          {...listeners}
-          className="text-muted-foreground hover:text-foreground absolute top-3 right-3 cursor-grab opacity-0 transition-opacity group-hover/card:opacity-100 active:cursor-grabbing"
-          suppressHydrationWarning
-        >
-          <GripVertical className="size-4" />
-        </button>
         <div className="px-6 py-5 sm:px-8 sm:py-6">
           <AutoResizeTextarea
             value={values.title}

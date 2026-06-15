@@ -1,9 +1,9 @@
 'use client'
+import Link from 'next/link'
 import { Form } from '@/src/api/form'
 import { FormDialog } from './FormDialog'
 import type { FormSummary } from '@/src/types'
 import { useState, useTransition } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FormThumbnail } from '@/src/components'
 import { Button } from '@/src/components/ui/button'
@@ -104,14 +104,14 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
                   variant="ghost"
                   className="text-muted-foreground h-9 cursor-pointer gap-1 px-2 text-xs sm:px-3 sm:text-sm"
                 >
-                  Pertencem a qualquer pessoa
+                  Todos
                   <ChevronDown className="size-3.5 shrink-0" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" onCloseAutoFocus={e => e.preventDefault()}>
-                <DropdownMenuItem className="cursor-pointer">Qualquer pessoa</DropdownMenuItem>
-                <DropdownMenuItem className="cursor-pointer">Somente eu</DropdownMenuItem>
-                <DropdownMenuItem className="cursor-pointer">Não sou o proprietário</DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer">Favoritos</DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer">Publicados</DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer">Não publicados</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <div className="flex items-center gap-1">
@@ -201,7 +201,7 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
                   </Link>
                   <p className="text-muted-foreground hidden shrink-0 text-xs sm:block">
                     {form.last_opened_at !== null
-                      ? formatLastOpened(form.last_opened_at, form.updated_at)
+                      ? formatLastOpened(form.last_opened_at, form.updated_at ?? '')
                       : 'Nunca aberto'}
                   </p>
                   <FormActionsMenu
@@ -238,7 +238,7 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
                       <List className="size-3 shrink-0 text-indigo-600 sm:size-3.5" />
                       <p className="text-muted-foreground truncate text-[10px] sm:text-xs">
                         {form.last_opened_at !== null
-                          ? formatLastOpened(form.last_opened_at, form.updated_at)
+                          ? formatLastOpened(form.last_opened_at, form.updated_at ?? '')
                           : 'Nunca aberto'}
                       </p>
                     </div>

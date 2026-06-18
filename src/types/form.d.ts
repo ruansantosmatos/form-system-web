@@ -5,7 +5,7 @@ export type Form = {
   description?: string
   published: boolean
   created_at: string
-  updated_at: string
+  updated_at: string | null
   last_opened_at: string | null
 }
 
@@ -25,6 +25,8 @@ export type CreateFormResponse = {
   user_id: number
   description?: string
 }
+
+export type GetFormByIdResponse = Form
 
 export type GetAllFormsParams = {
   page?: number

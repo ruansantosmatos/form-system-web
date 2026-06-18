@@ -7,12 +7,12 @@ interface Command {
   onClick?: () => void
 }
 
-interface FormCommandsSidebarProps {
+interface FormCommandMobileProps {
   onAddSection?: () => void
   onAddQuestion?: () => void
 }
 
-export function FormCommandsSidebar({ onAddSection, onAddQuestion }: FormCommandsSidebarProps) {
+export function FormCommandMobile({ onAddSection, onAddQuestion }: FormCommandMobileProps) {
   const ITEMS: Command[] = [
     { icon: CirclePlus, label: 'Nova pergunta', onClick: onAddQuestion },
     { icon: Rows2, label: 'Nova seção', onClick: onAddSection },

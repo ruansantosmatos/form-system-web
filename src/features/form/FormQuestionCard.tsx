@@ -6,7 +6,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { Switch } from '@/src/components/ui/switch'
 import { FieldTypePreview } from './FieldTypePreview'
 import { AutoResizeTextarea } from '@/src/components'
-import { ChevronDown, Copy, GripVertical, Trash2 } from 'lucide-react'
+import { ChevronDown, Copy, GripVertical, Image, Trash2 } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useReducer, useState } from 'react'
 import type { CreateFieldOptionData, FieldCategory, FieldOption } from '@/src/types'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
@@ -170,6 +170,18 @@ export function FormQuestionCard({
               {saveStatus === 'saving' ? 'Salvando…' : 'Alterações salvas'}
             </p>
           )}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={onDuplicate}
+                className="text-muted-foreground hover:text-foreground flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors hover:bg-gray-100"
+              >
+                <Image className="size-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">Adicionar imagem</TooltipContent>
+          </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <button

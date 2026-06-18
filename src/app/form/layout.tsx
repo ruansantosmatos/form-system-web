@@ -3,9 +3,9 @@ import Link from 'next/link'
 import { cn } from '@/src/lib/utils'
 import { Button } from '@/src/components/ui/button'
 import { useParams, usePathname } from 'next/navigation'
-import { Star, Eye, NotepadText, Palette, CirclePlus, Rows2 } from 'lucide-react'
+import { Star, Eye, NotepadText, Palette } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
-import { FormCommandsProvider, useFormCommands } from '@/src/features/form/FormCommandsContext'
+import { FormCommandsProvider } from '@/src/features/form/FormCommandsContext'
 
 type Tab = { label: string; segment: string }
 
@@ -18,7 +18,6 @@ const TABS: Tab[] = [
 function FormLayoutContent({ children }: { children: React.ReactNode }) {
   const { id } = useParams<{ id: string }>()
   const pathname = usePathname()
-  const { onAddSection, onAddQuestion } = useFormCommands()
 
   function tabHref(segment: string) {
     return segment ? `/form/${id}/${segment}` : `/form/${id}`
@@ -60,30 +59,6 @@ function FormLayoutContent({ children }: { children: React.ReactNode }) {
                   </button>
                 </TooltipTrigger>
                 <TooltipContent>Personalizar Tema</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={onAddQuestion}
-                    className="text-muted-foreground hover:text-foreground cursor-pointer rounded p-1.5 transition-colors"
-                  >
-                    <CirclePlus className="size-5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>Adicionar pergunta</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={onAddSection}
-                    className="text-muted-foreground hover:text-foreground cursor-pointer rounded p-1.5 transition-colors"
-                  >
-                    <Rows2 className="size-5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>Adicionar seção</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>

@@ -5,7 +5,7 @@ import { FormHeaderCard } from './FormHeaderCard'
 import { useRef, useState, useEffect } from 'react'
 import { useFormCommands } from './FormCommandsContext'
 import { Section as SectionApi } from '@/src/api/section'
-import { FormCommandsSidebar } from './FormCommandsSidebar'
+import { FormCommandMobile } from './FormCommandMobile'
 import { ReorderSectionsDialog } from './ReorderSectionsDialog'
 import { FormQuestionCard, type FieldValues } from './FormQuestionCard'
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
@@ -73,8 +73,11 @@ export function FormPageContent({
       const order = current.length > 0 ? Math.max(...current.map(s => s.order)) + 1 : 1
 
       const data = { order, title: 'Seção sem título', description: 'Sem descrição' }
-      const section = await SectionApi.createSection(formId, data)
-      setSections(prev => [...prev, { ...section, fields: [] }])
+      await SectionApi.createSection(formId, data)
+
+      const updated = await SectionApi.getSectionsByFormId(formId)
+      setSections(updated)
+      await getFieldsForForm()
     } catch (error) {
       setException((error as Error).message)
     }
@@ -96,7 +99,11 @@ export function FormPageContent({
       }
 
       const field = await Field.createField(formId, data)
-      setFormFields(prev => [...prev, field])
+      if (field.section_id) {
+        sectionRefs.current.get(field.section_id)?.refreshFields()
+      } else {
+        setFormFields(prev => [...prev, field as unknown as FormField])
+      }
     } catch (error) {
       setException((error as Error).message)
     }
@@ -228,6 +235,8 @@ export function FormPageContent({
           formId={formId}
           description={description}
           onError={setException}
+          onAddSection={handleAddSection}
+          onAddQuestion={handleAddQuestion}
           onReorder={sections.length > 1 ? () => setReorderOpen(true) : undefined}
         />
         <div className="space-y-4">
@@ -278,7 +287,10 @@ export function FormPageContent({
           </DndContext>
         )}
       </div>
-      <FormCommandsSidebar onAddSection={handleAddSection} onAddQuestion={handleAddQuestion} />
+      <FormCommandMobile 
+        onAddSection={handleAddSection} 
+        onAddQuestion={handleAddQuestion} 
+      />
       <ReorderSectionsDialog
         open={reorderOpen}
         sections={sections}

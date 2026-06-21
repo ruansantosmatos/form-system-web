@@ -175,9 +175,7 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
               ),
             )
           ) : forms.length === 0 ? (
-            <div
-              className={`${isListView ? '' : 'col-span-full'}flex flex-col items-center justify-center py-16 text-center`}
-            >
+            <div className={'flex flex-col items-center justify-center py-16 text-center'}>
               <FileX2 className="text-muted-foreground/30 mb-4 size-12" />
               <p className="text-foreground text-sm font-medium">Nenhum formulário encontrado</p>
             </div>

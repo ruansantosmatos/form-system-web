@@ -21,7 +21,15 @@ interface FormHeaderCardProps {
   onAddSection?: () => void
 }
 
-export function FormHeaderCard({ formId, title = '', description = '', onReorder, onError, onAddQuestion, onAddSection }: FormHeaderCardProps) {
+export function FormHeaderCard({
+  formId,
+  title = '',
+  description = '',
+  onReorder,
+  onError,
+  onAddQuestion,
+  onAddSection,
+}: FormHeaderCardProps) {
   const [values, setValues] = useState({ title, description })
   const { saveStatus, scheduleUpdate } = useAutoSave<typeof values>({ onError })
 
@@ -48,8 +56,6 @@ export function FormHeaderCard({ formId, title = '', description = '', onReorder
               <ArrowUpDown className="size-4" />
               Reorganizar seções
             </DropdownMenuItem>
-          </DropdownMenuContent>
-          <DropdownMenuContent align="end" onCloseAutoFocus={e => e.preventDefault()}>
             <DropdownMenuItem className="cursor-pointer gap-2" onClick={onReorder}>
               <ArrowUpDown className="size-4" />
               Mesclar seções

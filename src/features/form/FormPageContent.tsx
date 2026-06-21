@@ -1,9 +1,9 @@
 'use client'
-import { X, TriangleAlert } from 'lucide-react'
+import { Form } from '@/src/api/form'
 import { Field } from '@/src/api/field'
+import { X, TriangleAlert } from 'lucide-react'
 import { FormHeaderCard } from './FormHeaderCard'
 import { useRef, useState, useEffect } from 'react'
-import { useFormCommands } from './FormCommandsContext'
 import { Section as SectionApi } from '@/src/api/section'
 import { FormCommandMobile } from './FormCommandMobile'
 import { ReorderSectionsDialog } from './ReorderSectionsDialog'
@@ -14,36 +14,38 @@ import { Alert, AlertTitle, AlertDescription } from '@/src/components/ui/alert'
 import { restrictToVerticalAxis, restrictToWindowEdges } from '@dnd-kit/modifiers'
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type {
+  FormField,
+  FieldCategory,
+  UpdateFieldItem,
   CreateFieldData,
   CreateFieldOptionData,
-  FieldCategory,
-  FormField,
-  Section,
-  UpdateFieldItem,
   UpdateFieldOptionData,
+  SectionWithFields,
 } from '@/src/types'
 
 interface FormPageContentProps {
   formId: number
   title?: string
   description?: string
+  initialFavorite?: boolean
+  initialSections?: SectionWithFields[]
   fieldCategories?: FieldCategory[]
-  initialSections?: Section[]
 }
 
 export function FormPageContent({
   formId,
   title,
   description,
+  initialFavorite = false,
   fieldCategories = [],
   initialSections = [],
 }: FormPageContentProps) {
-  const { register } = useFormCommands()
-  const [exception, setException] = useState<string | null>(null)
-  const [sections, setSections] = useState<Section[]>(initialSections)
-  const [formFields, setFormFields] = useState<FormField[]>([])
   const [reorderOpen, setReorderOpen] = useState(false)
+  const [favorite, setFavorite] = useState(initialFavorite)
+  const [formFields, setFormFields] = useState<FormField[]>([])
+  const [exception, setException] = useState<string | null>(null)
   const sectionRefs = useRef<Map<number, FormSectionCardHandle>>(new Map())
+  const [sections, setSections] = useState<SectionWithFields[]>(initialSections)
   const sectionsRef = useRef(sections)
 
   useEffect(() => {
@@ -51,12 +53,19 @@ export function FormPageContent({
   }, [sections])
 
   useEffect(() => {
-    register({ onAddSection: handleAddSection, onAddQuestion: handleAddQuestion })
-  }, [])
-
-  useEffect(() => {
     getFieldsForForm()
   }, [formId])
+
+  async function handleToggleFavorite() {
+    const newValue = !favorite
+    setFavorite(newValue)
+    try {
+      await Form.favoriteForm(formId)
+    } catch (error) {
+      setFavorite(!newValue)
+      setException((error as Error).message)
+    }
+  }
 
   async function getFieldsForForm() {
     try {
@@ -89,7 +98,12 @@ export function FormPageContent({
       const defaultType = defaultCategory?.fieldTypes[0]
       if (!defaultCategory || !defaultType) return
 
-      const order = formFields.length > 0 ? Math.max(...formFields.map(f => f.order)) + 1 : 1
+      const allOrders = [
+        ...formFields.map(f => f.order),
+        ...sections.flatMap(s => (s.fields ?? []).map(f => f.order)),
+      ]
+      const order = allOrders.length > 0 ? Math.max(...allOrders) + 1 : 1
+
       const data: CreateFieldData = {
         label: 'Pergunta',
         order,
@@ -101,9 +115,8 @@ export function FormPageContent({
       const field = await Field.createField(formId, data)
       if (field.section_id) {
         sectionRefs.current.get(field.section_id)?.refreshFields()
-      } else {
-        setFormFields(prev => [...prev, field as unknown as FormField])
       }
+      await getFieldsForForm()
     } catch (error) {
       setException((error as Error).message)
     }
@@ -112,7 +125,16 @@ export function FormPageContent({
   async function handleDeleteFormField(fieldId: number) {
     try {
       await Field.deleteField(formId, fieldId)
-      getFieldsForForm()
+      await getFieldsForForm()
+    } catch (error) {
+      setException((error as Error).message)
+    }
+  }
+
+  async function handleDuplicateFormField(fieldId: number) {
+    try {
+      await Field.cloneField(formId, fieldId)
+      await getFieldsForForm()
     } catch (error) {
       setException((error as Error).message)
     }
@@ -200,7 +222,17 @@ export function FormPageContent({
     }
   }
 
-  async function handleReorderSave(reordered: Section[]) {
+  async function handleDuplicateSection(sectionId: number) {
+    try {
+      await SectionApi.cloneSection(formId, sectionId)
+      const updated = await SectionApi.getSectionsByFormId(formId)
+      setSections(updated)
+    } catch (error) {
+      setException((error as Error).message)
+    }
+  }
+
+  async function handleReorderSave(reordered: SectionWithFields[]) {
     try {
       const payload = reordered.map((s, i) => ({ id: s.id, order: i + 1 }))
       await SectionApi.updateSections(formId, payload)
@@ -242,10 +274,6 @@ export function FormPageContent({
         <div className="space-y-4">
           {sections.map((section, index) => (
             <FormSectionCard
-              ref={handle => {
-                if (handle) sectionRefs.current.set(section.id, handle)
-                else sectionRefs.current.delete(section.id)
-              }}
               order={index + 1}
               key={section.id}
               formId={formId}
@@ -254,16 +282,24 @@ export function FormPageContent({
               totalSections={sections.length}
               fieldCategories={fieldCategories}
               onDelete={() => handleDeleteSection(section.id)}
+              onDuplicate={() => handleDuplicateSection(section.id)}
+              ref={handle => {
+                if (handle) sectionRefs.current.set(section.id, handle)
+                else sectionRefs.current.delete(section.id)
+              }}
             />
           ))}
         </div>
         {formFields.length > 0 && (
           <DndContext
             collisionDetection={closestCenter}
-            modifiers={[restrictToVerticalAxis, restrictToWindowEdges]}
             onDragEnd={handleFormFieldDragEnd}
+            modifiers={[restrictToVerticalAxis, restrictToWindowEdges]}
           >
-            <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
+            <SortableContext 
+              items={formFields.map(f => f.id)} 
+              strategy={verticalListSortingStrategy}
+            >
               <div className="space-y-4">
                 {formFields.map(field => (
                   <FormQuestionCard
@@ -275,6 +311,7 @@ export function FormPageContent({
                     fieldCategories={fieldCategories}
                     initialTypeId={String(field.type_id)}
                     onDelete={() => handleDeleteFormField(field.id)}
+                    onDuplicate={() => handleDuplicateFormField(field.id)}
                     onUpdate={values => handleUpdateFormField(field.id, values)}
                     onLoadOptions={() => handleLoadFieldOptions(field.id)}
                     onCreateOption={data => handleCreateFieldOption(field.id, data)}
@@ -287,9 +324,11 @@ export function FormPageContent({
           </DndContext>
         )}
       </div>
-      <FormCommandMobile 
-        onAddSection={handleAddSection} 
-        onAddQuestion={handleAddQuestion} 
+      <FormCommandMobile
+        favorite={favorite}
+        onAddSection={handleAddSection}
+        onAddQuestion={handleAddQuestion}
+        onToggleFavorite={handleToggleFavorite}
       />
       <ReorderSectionsDialog
         open={reorderOpen}

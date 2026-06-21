@@ -1,3 +1,4 @@
+import { cloneField } from './cloneField'
 import { createField } from './create'
 import { deleteField } from './delete'
 import { updateFields } from './update'
@@ -9,6 +10,7 @@ import { getFieldCategories } from './getCategories'
 import { getFieldsByFormId } from './getByFormId'
 
 export const Field = {
+  cloneField,
   createField,
   deleteField,
   updateFields,

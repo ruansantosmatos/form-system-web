@@ -1,11 +1,12 @@
 'use client'
 import Link from 'next/link'
 import { cn } from '@/src/lib/utils'
+import { Form } from '@/src/api/form'
+import { useEffect, useState } from 'react'
 import { Button } from '@/src/components/ui/button'
 import { useParams, usePathname } from 'next/navigation'
 import { Star, Eye, NotepadText, Palette } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
-import { FormCommandsProvider } from '@/src/features/form/FormCommandsContext'
 
 type Tab = { label: string; segment: string }
 
@@ -15,12 +16,37 @@ const TABS: Tab[] = [
   { label: 'Configurações', segment: 'config' },
 ]
 
-function FormLayoutContent({ children }: { children: React.ReactNode }) {
+export default function FormLayout({ children }: { children: React.ReactNode }) {
   const { id } = useParams<{ id: string }>()
+  const formId = Number(id)
   const pathname = usePathname()
+  const [favorite, setFavorite] = useState<boolean>(false)
+
+  useEffect(() => {
+    if (id) fetchFormData()
+  }, [id])
+
+  async function fetchFormData() {
+    try {
+      const form = await Form.getFormById(Number(id))
+      setFavorite(form.is_favorite ?? false)
+    } catch {
+      alert('falha na busca das informações do formulário')
+    }
+  }
+
+  async function handleToggleFavorite() {
+    try {
+      const newValue = !favorite
+      await Form.favoriteForm(formId)
+      setFavorite(newValue)
+    } catch {
+      setFavorite(false)
+    }
+  }
 
   function tabHref(segment: string) {
-    return segment ? `/form/${id}/${segment}` : `/form/${id}`
+    return segment ? `/form/${formId}/${segment}` : `/form/${formId}`
   }
 
   function isActive(segment: string) {
@@ -42,23 +68,13 @@ function FormLayoutContent({ children }: { children: React.ReactNode }) {
                 <TooltipTrigger asChild>
                   <button
                     type="button"
+                    onClick={handleToggleFavorite}
                     className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer rounded p-0.5 transition-colors"
                   >
-                    <Star className="size-5" />
+                    <Star className={cn('size-5', favorite && 'fill-yellow-400 text-yellow-400')} />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Favoritar</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    className="text-muted-foreground hover:text-foreground cursor-pointer rounded p-1.5 transition-colors"
-                  >
-                    <Palette className="size-5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>Personalizar Tema</TooltipContent>
+                <TooltipContent>{favorite ? 'Remover dos favoritos' : 'Favoritar'}</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -96,13 +112,5 @@ function FormLayoutContent({ children }: { children: React.ReactNode }) {
       </header>
       <main className="flex-1 overflow-x-hidden overflow-y-auto">{children}</main>
     </div>
-  )
-}
-
-export default function FormLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <FormCommandsProvider>
-      <FormLayoutContent>{children}</FormLayoutContent>
-    </FormCommandsProvider>
   )
 }

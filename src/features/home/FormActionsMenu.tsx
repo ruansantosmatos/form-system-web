@@ -21,7 +21,7 @@ export function FormActionsMenu({ triggerClassName, onEdit, onDelete }: FormActi
           className={triggerClassName}
           aria-label="Opções do formulário"
         >
-          <MoreVertical className="size-5 sm:size-4" />
+          <MoreVertical className="size-4" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" onCloseAutoFocus={event => event.preventDefault()}>

@@ -1,3 +1,5 @@
+import { cloneSection } from './clone'
+import { cloneField } from './cloneField'
 import { createSection } from './create'
 import { createField } from './createField'
 import { createFieldOption } from './createFieldOption'
@@ -12,6 +14,8 @@ import { updateFields } from './updateFields'
 import { updateFieldOption } from './updateFieldOption'
 
 export const Section = {
+  cloneSection,
+  cloneField,
   createSection,
   createField,
   createFieldOption,

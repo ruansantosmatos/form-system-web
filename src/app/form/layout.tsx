@@ -3,9 +3,11 @@ import Link from 'next/link'
 import { cn } from '@/src/lib/utils'
 import { Form } from '@/src/api/form'
 import { useEffect, useState } from 'react'
+import { Publication } from '@/src/api/publication'
 import { Button } from '@/src/components/ui/button'
 import { useParams, usePathname } from 'next/navigation'
-import { Star, Eye, NotepadText, Palette } from 'lucide-react'
+import { PublishSuccessDialog } from '@/src/features/form/PublishSuccessDialog'
+import { Star, Eye, NotepadText, Loader2, SlidersHorizontal } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
 
 type Tab = { label: string; segment: string }
@@ -21,15 +23,21 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
   const formId = Number(id)
   const pathname = usePathname()
   const [favorite, setFavorite] = useState<boolean>(false)
+  const [published, setPublished] = useState<boolean>(false)
+  const [publishing, setPublishing] = useState<boolean>(false)
+  const [publishDialogOpen, setPublishDialogOpen] = useState(false)
+  const [publicationHash, setPublicationHash] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (id) fetchFormData()
-  }, [id])
+  useEffect(() => { if (id) fetchFormData() }, [id])
 
   async function fetchFormData() {
     try {
       const form = await Form.getFormById(Number(id))
+      const publication = await Publication.getPublicationByFormId(Number(id))
+
       setFavorite(form.is_favorite ?? false)
+      setPublished(publication !== null)
+      if (publication) setPublicationHash(publication.hash)
     } catch {
       alert('falha na busca das informações do formulário')
     }
@@ -42,6 +50,25 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
       setFavorite(newValue)
     } catch {
       setFavorite(false)
+    }
+  }
+
+  async function handlePublish() {
+    if (published) {
+      setPublishDialogOpen(true)
+      return
+    }
+
+    try {
+      setPublishing(true)
+      const publication = await Publication.createPublication(formId)
+      setPublicationHash(publication.hash)
+      setPublishDialogOpen(true)
+      await fetchFormData()
+    } catch {
+      alert('Falha ao publicar formulário.')
+    } finally {
+      setPublishing(false)
     }
   }
 
@@ -89,8 +116,26 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
               </Tooltip>
             </div>
           </div>
-          <Button size="default" className="cursor-pointer rounded-sm bg-indigo-600 text-white hover:bg-indigo-700">
-            Publicar
+          <Button
+            size="default"
+            onClick={handlePublish}
+            disabled={publishing}
+            className={cn(
+              'cursor-pointer rounded-sm',
+              published
+                ? 'border border-indigo-600 bg-white text-indigo-600 hover:bg-indigo-50 disabled:opacity-100'
+                : 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60',
+            )}
+          >
+            {publishing && <Loader2 className="mr-1.5 size-4 animate-spin" />}
+            {published ? (
+              <>
+                Publicado
+                <SlidersHorizontal className="ml-1.5 size-4" />
+              </>
+            ) : (
+              'Publicar'
+            )}
           </Button>
         </div>
         <nav className="flex justify-center">
@@ -111,6 +156,13 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
         </nav>
       </header>
       <main className="flex-1 overflow-x-hidden overflow-y-auto">{children}</main>
+      {publicationHash && (
+        <PublishSuccessDialog 
+          hash={publicationHash} 
+          open={publishDialogOpen} 
+          onOpenChange={setPublishDialogOpen} 
+        />
+      )}
     </div>
   )
 }

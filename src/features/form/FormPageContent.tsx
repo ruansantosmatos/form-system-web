@@ -98,10 +98,7 @@ export function FormPageContent({
       const defaultType = defaultCategory?.fieldTypes[0]
       if (!defaultCategory || !defaultType) return
 
-      const allOrders = [
-        ...formFields.map(f => f.order),
-        ...sections.flatMap(s => (s.fields ?? []).map(f => f.order)),
-      ]
+      const allOrders = [...formFields.map(f => f.order), ...sections.flatMap(s => (s.fields ?? []).map(f => f.order))]
       const order = allOrders.length > 0 ? Math.max(...allOrders) + 1 : 1
 
       const data: CreateFieldData = {
@@ -113,9 +110,7 @@ export function FormPageContent({
       }
 
       const field = await Field.createField(formId, data)
-      if (field.section_id) {
-        sectionRefs.current.get(field.section_id)?.refreshFields()
-      }
+      if (field.section_id) sectionRefs.current.get(field.section_id)?.refreshFields()
       await getFieldsForForm()
     } catch (error) {
       setException((error as Error).message)
@@ -296,10 +291,7 @@ export function FormPageContent({
             onDragEnd={handleFormFieldDragEnd}
             modifiers={[restrictToVerticalAxis, restrictToWindowEdges]}
           >
-            <SortableContext 
-              items={formFields.map(f => f.id)} 
-              strategy={verticalListSortingStrategy}
-            >
+            <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
               <div className="space-y-4">
                 {formFields.map(field => (
                   <FormQuestionCard

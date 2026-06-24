@@ -1,9 +1,9 @@
 type Props = {
-  params: Promise<{ hash: string }>
+  searchParams: Promise<{ hash?: string }>
 }
 
-export default async function RespondFormPage({ params }: Props) {
-  const { hash } = await params
+export default async function RespondFormPage({ searchParams }: Props) {
+  const { hash } = await searchParams
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">

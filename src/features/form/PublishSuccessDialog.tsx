@@ -22,7 +22,7 @@ type Props = {
 export function PublishSuccessDialog({ open, onOpenChange, hash }: Props) {
   const [copied, setCopied] = useState(false)
 
-  const link = `${window.location.origin}/form/respond/${hash}`
+  const link = `${window.location.origin}/form/respond?hash=${hash}`
 
   async function handleCopy() {
     await navigator.clipboard.writeText(link)
@@ -45,18 +45,8 @@ export function PublishSuccessDialog({ open, onOpenChange, hash }: Props) {
         <div className="space-y-1.5">
           <Label className="text-muted-foreground text-xs">Link do formulário</Label>
           <div className="flex gap-2">
-            <Input
-              readOnly
-              value={link}
-              className="text-sm"
-              onClick={e => (e.target as HTMLInputElement).select()}
-            />
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={handleCopy}
-              className="shrink-0 cursor-pointer"
-            >
+            <Input readOnly value={link} className="text-sm" onClick={e => (e.target as HTMLInputElement).select()} />
+            <Button variant="outline" size="icon" onClick={handleCopy} className="shrink-0 cursor-pointer">
               {copied ? <Check className="size-4 text-green-600" /> : <Copy className="size-4" />}
             </Button>
           </div>

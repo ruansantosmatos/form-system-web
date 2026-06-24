@@ -22,6 +22,7 @@ import type {
   UpdateFieldOptionData,
   SectionWithFields,
 } from '@/src/types'
+import { useRouter } from 'next/navigation'
 
 interface FormPageContentProps {
   formId: number
@@ -40,6 +41,7 @@ export function FormPageContent({
   fieldCategories = [],
   initialSections = [],
 }: FormPageContentProps) {
+  const router = useRouter()
   const [reorderOpen, setReorderOpen] = useState(false)
   const [favorite, setFavorite] = useState(initialFavorite)
   const [formFields, setFormFields] = useState<FormField[]>([])
@@ -55,6 +57,10 @@ export function FormPageContent({
   useEffect(() => {
     getFieldsForForm()
   }, [formId])
+
+  function handlePreviewForm(){
+    router.push(`/form/preview?id=${formId}`)
+  }
 
   async function handleToggleFavorite() {
     const newValue = !favorite
@@ -318,6 +324,7 @@ export function FormPageContent({
       </div>
       <FormCommandMobile
         favorite={favorite}
+        onPreview={handlePreviewForm}
         onAddSection={handleAddSection}
         onAddQuestion={handleAddQuestion}
         onToggleFavorite={handleToggleFavorite}

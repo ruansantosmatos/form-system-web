@@ -28,7 +28,9 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
   const [publishDialogOpen, setPublishDialogOpen] = useState(false)
   const [publicationHash, setPublicationHash] = useState<string | null>(null)
 
-  useEffect(() => { if (id) fetchFormData() }, [id])
+  useEffect(() => {
+    if (id) fetchFormData()
+  }, [id])
 
   async function fetchFormData() {
     try {
@@ -105,12 +107,12 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
-                    type="button"
+                  <Link
+                    href={`/form/preview?id=${formId}`}
                     className="text-muted-foreground hover:text-foreground cursor-pointer rounded p-1.5 transition-colors"
                   >
                     <Eye className="size-5" />
-                  </button>
+                  </Link>
                 </TooltipTrigger>
                 <TooltipContent>Visualizar</TooltipContent>
               </Tooltip>
@@ -155,7 +157,9 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
           ))}
         </nav>
       </header>
-      <main className="flex-1 overflow-x-hidden overflow-y-auto">{children}</main>
+      <main className="flex-1 overflow-x-hidden overflow-y-auto">
+        {children}  
+      </main>
       {publicationHash && (
         <PublishSuccessDialog 
           hash={publicationHash} 

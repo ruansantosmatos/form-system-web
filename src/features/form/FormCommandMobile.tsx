@@ -11,6 +11,7 @@ interface Command {
 
 interface FormCommandMobileProps {
   favorite?: boolean
+  onPreview?: () => void
   onAddSection?: () => void
   onAddQuestion?: () => void
   onToggleFavorite?: () => void

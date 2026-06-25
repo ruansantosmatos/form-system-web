@@ -17,12 +17,18 @@ interface FormCommandMobileProps {
   onToggleFavorite?: () => void
 }
 
-export function FormCommandMobile({ onAddSection, onAddQuestion, onToggleFavorite, favorite }: FormCommandMobileProps) {
+export function FormCommandMobile({
+  onAddSection,
+  onAddQuestion,
+  onToggleFavorite,
+  onPreview,
+  favorite,
+}: FormCommandMobileProps) {
   const ITEMS: Command[] = [
     { icon: CirclePlus, label: 'Nova pergunta', onClick: onAddQuestion },
     { icon: Rows2, label: 'Nova seção', onClick: onAddSection },
     { icon: Star, label: 'Favoritar', active: favorite, onClick: onToggleFavorite },
-    { icon: Eye, label: 'Visualizar' },
+    { icon: Eye, label: 'Visualizar', onClick: onPreview },
   ]
 
   return (

@@ -7,6 +7,7 @@ import { useRef, useState, useEffect } from 'react'
 import { Section as SectionApi } from '@/src/api/section'
 import { FormCommandMobile } from './FormCommandMobile'
 import { ReorderSectionsDialog } from './ReorderSectionsDialog'
+import { MergeSectionsDialog } from './MergeSectionsDialog'
 import { FormQuestionCard, type FieldValues } from './FormQuestionCard'
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { FormSectionCard, type FormSectionCardHandle } from './FormSectionCard'
@@ -43,6 +44,7 @@ export function FormPageContent({
 }: FormPageContentProps) {
   const router = useRouter()
   const [reorderOpen, setReorderOpen] = useState(false)
+  const [mergeOpen, setMergeOpen] = useState(false)
   const [favorite, setFavorite] = useState(initialFavorite)
   const [formFields, setFormFields] = useState<FormField[]>([])
   const [exception, setException] = useState<string | null>(null)
@@ -58,7 +60,14 @@ export function FormPageContent({
     getFieldsForForm()
   }, [formId])
 
-  function handlePreviewForm(){
+  useEffect(() => {
+    if (!mergeOpen) return
+    SectionApi.getSectionsByFormId(formId)
+      .then(setSections)
+      .catch(error => setException((error as Error).message))
+  }, [mergeOpen])
+
+  function handlePreviewForm() {
     router.push(`/form/preview?id=${formId}`)
   }
 
@@ -233,6 +242,19 @@ export function FormPageContent({
     }
   }
 
+  async function handleMergeSections(sourceId: number, destinationId: number) {
+    try {
+      await SectionApi.mergeSections(formId, sourceId, destinationId)
+      const updated = await SectionApi.getSectionsByFormId(formId)
+
+      setSections(updated)
+      sectionRefs.current.get(destinationId)?.refreshFields()
+    } catch (error) {
+      setException((error as Error).message)
+      throw error
+    }
+  }
+
   async function handleReorderSave(reordered: SectionWithFields[]) {
     try {
       const payload = reordered.map((s, i) => ({ id: s.id, order: i + 1 }))
@@ -271,6 +293,7 @@ export function FormPageContent({
           onAddSection={handleAddSection}
           onAddQuestion={handleAddQuestion}
           onReorder={sections.length > 1 ? () => setReorderOpen(true) : undefined}
+          onMergeSections={sections.length > 1 ? () => setMergeOpen(true) : undefined}
         />
         <div className="space-y-4">
           {sections.map((section, index) => (
@@ -334,6 +357,12 @@ export function FormPageContent({
         sections={sections}
         onSave={handleReorderSave}
         onOpenChange={setReorderOpen}
+      />
+      <MergeSectionsDialog
+        open={mergeOpen}
+        sections={sections}
+        onMerge={handleMergeSections}
+        onOpenChange={setMergeOpen}
       />
     </div>
   )

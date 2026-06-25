@@ -237,7 +237,7 @@ export function FormSectionCard({
       <span className="mb-2 inline-flex items-center rounded-full bg-indigo-600 px-3 py-1 text-xs font-medium text-white select-none">
         Seção {order} de {totalSections}
       </span>
-      <div className="group/card relative overflow-hidden rounded-lg border-l-6 border-l-indigo-600 bg-white shadow-sm">
+      <div className="group/card relative overflow-hidden rounded-lg border-t-6 border-t-indigo-600 bg-white shadow-sm">
         <div className="px-6 py-5 sm:px-8 sm:py-6">
           <AutoResizeTextarea
             value={values.title}

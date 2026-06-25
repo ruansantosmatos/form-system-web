@@ -99,7 +99,7 @@ export function FormQuestionCard({
       ref={setNodeRef}
       suppressHydrationWarning
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}
-      className="group/card relative rounded-lg border-l-6 border-l-indigo-600 bg-white shadow-sm"
+      className="group/card relative rounded-lg bg-white shadow-sm"
     >
       <button
         {...attributes}

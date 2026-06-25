@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Fragment } from 'react'
 import { Form } from '@/src/api/form'
 import { Field } from '@/src/api/field'
 import { notFound } from 'next/navigation'
@@ -6,8 +7,9 @@ import { Section } from '@/src/api/section'
 import { Publication } from '@/src/api/publication'
 import { Button } from '@/src/components/ui/button'
 import { ArrowLeft, Globe, TriangleAlert } from 'lucide-react'
-import { FieldTypePreview } from '@/src/features/form/FieldTypePreview'
-import type { SectionField, FormField, FieldCategory, FieldOption } from '@/src/types'
+import { SectionHeader } from '@/src/features/preview/SectionHeader'
+import { QuestionCard } from '@/src/features/preview/QuestionCard'
+import type { FormField, FieldCategory, FieldOption, SectionField } from '@/src/types'
 
 type Props = { searchParams: Promise<{ id?: string }> }
 
@@ -21,18 +23,6 @@ function buildTypeMap(categories: FieldCategory[]): Record<number, string> {
     }
   }
   return map
-}
-
-function QuestionCard({ field, typeName, options }: { field: SectionField | FormField, typeName?: string, options?: FieldOption[] }) {
-  return (
-    <div className="rounded-md border bg-white px-6 py-5 shadow-sm">
-      <p className="mb-3 text-sm font-medium">
-        {field.label}
-        {field.required && <span className="ml-0.5 text-red-500">*</span>}
-      </p>
-      <FieldTypePreview typeName={typeName} options={options} />
-    </div>
-  )
 }
 
 export default async function FormPreviewPage({ searchParams }: Props) {
@@ -58,10 +48,13 @@ export default async function FormPreviewPage({ searchParams }: Props) {
 
   const optionFieldIds = allFields.filter(f => OPTION_TYPE_NAMES.has(typeMap[f.type_id])).map(f => f.id)
 
-  const optionResults = await Promise.all(optionFieldIds.map(fieldId => Field.getFieldOptions(formId, fieldId).catch(() => [] as FieldOption[])) )
+  const optionResults = await Promise.all(
+    optionFieldIds.map(fieldId => Field.getFieldOptions(formId, fieldId).catch(() => [] as FieldOption[])),
+  )
 
-  const optionsMap: Record<number, FieldOption[]> = Object.fromEntries(optionFieldIds.map((fieldId, i) => [fieldId, optionResults[i]]) )
-
+  const optionsMap: Record<number, FieldOption[]> = Object.fromEntries(
+    optionFieldIds.map((fieldId, i) => [fieldId, optionResults[i]]),
+  )
 
   return (
     <div className="fixed inset-0 z-60 flex flex-col overflow-hidden bg-indigo-50/60">
@@ -90,26 +83,31 @@ export default async function FormPreviewPage({ searchParams }: Props) {
       )}
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto max-w-2xl space-y-4 px-4 py-8 pb-24">
-          <div className="overflow-hidden rounded-md border bg-white shadow-sm">
-            <div className="h-2.5 bg-indigo-600" />
-            <div className="px-6 py-6">
+          <div className="overflow-hidden rounded-lg border-t-8 border-t-indigo-600 bg-white shadow-sm">
+            <div className="px-6 py-5 sm:px-8 sm:py-6">
               <h1 className="text-2xl font-normal">{form.title}</h1>
               {form.description && <p className="text-muted-foreground mt-2 text-sm">{form.description}</p>}
             </div>
           </div>
-          {sections.map(section =>
-            section.fields
-              .slice()
-              .sort((a, b) => a.order - b.order)
-              .map(field => (
-                <QuestionCard
-                  field={field}
-                  key={`s-${field.id}`}
-                  typeName={typeMap[field.type_id]}
-                  options={optionsMap[field.id]}
-                />
-              )),
-          )}
+          {sections
+            .slice()
+            .sort((a, b) => a.order - b.order)
+            .map(section => (
+              <Fragment key={section.id}>
+                <SectionHeader section={section} />
+                {section.fields
+                  .slice()
+                  .sort((a, b) => a.order - b.order)
+                  .map(field => (
+                    <QuestionCard
+                      key={`s-${field.id}`}
+                      field={field}
+                      typeName={typeMap[field.type_id]}
+                      options={optionsMap[field.id]}
+                    />
+                  ))}
+              </Fragment>
+            ))}
           {formFields
             .slice()
             .sort((a, b) => a.order - b.order)

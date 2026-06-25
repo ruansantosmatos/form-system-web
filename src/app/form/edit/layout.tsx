@@ -75,7 +75,7 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
   }
 
   function tabHref(segment: string) {
-    return segment ? `/form/${formId}/${segment}` : `/form/${formId}`
+    return segment ? `/form/edit/${formId}/${segment}` : `/form/edit/${formId}`
   }
 
   function isActive(segment: string) {
@@ -157,15 +157,9 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
           ))}
         </nav>
       </header>
-      <main className="flex-1 overflow-x-hidden overflow-y-auto">
-        {children}  
-      </main>
+      <main className="flex-1 overflow-x-hidden overflow-y-auto">{children}</main>
       {publicationHash && (
-        <PublishSuccessDialog 
-          hash={publicationHash} 
-          open={publishDialogOpen} 
-          onOpenChange={setPublishDialogOpen} 
-        />
+        <PublishSuccessDialog hash={publicationHash} open={publishDialogOpen} onOpenChange={setPublishDialogOpen} />
       )}
     </div>
   )

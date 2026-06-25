@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Form } from '@/src/api/form'
 import { useAutoSave } from '@/src/hooks'
-import { MoreVertical, ArrowUpDown, CirclePlus, Rows2 } from 'lucide-react'
+import { MoreVertical, ArrowUpDown, Spline, CirclePlus, Rows2 } from 'lucide-react'
 import { AutoResizeTextarea } from '@/src/components'
 import {
   DropdownMenu,
@@ -16,6 +16,7 @@ interface FormHeaderCardProps {
   title?: string
   description?: string
   onReorder?: () => void
+  onMergeSections?: () => void
   onError?: (message: string) => void
   onAddQuestion?: () => void
   onAddSection?: () => void
@@ -26,6 +27,7 @@ export function FormHeaderCard({
   title = '',
   description = '',
   onReorder,
+  onMergeSections,
   onError,
   onAddQuestion,
   onAddSection,
@@ -51,13 +53,13 @@ export function FormHeaderCard({
               <MoreVertical className="size-4" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" onCloseAutoFocus={e => e.preventDefault()}>
+          <DropdownMenuContent align="end" onCloseAutoFocus={e => e.preventDefault()} className="w-44">
             <DropdownMenuItem className="cursor-pointer gap-2" onClick={onReorder}>
               <ArrowUpDown className="size-4" />
               Reorganizar seções
             </DropdownMenuItem>
-            <DropdownMenuItem className="cursor-pointer gap-2" onClick={onReorder}>
-              <ArrowUpDown className="size-4" />
+            <DropdownMenuItem className="cursor-pointer gap-2" onClick={onMergeSections}>
+              <Spline className="size-4" />
               Mesclar seções
             </DropdownMenuItem>
           </DropdownMenuContent>

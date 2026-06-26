@@ -1,7 +1,12 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, CreateSectionData, CreateSectionResponse } from '@/src/types'
+
+const errors: Record<number, string> = {
+  400: 'Dados inválidos.',
+  404: 'Formulário não encontrado.',
+}
 
 export async function createSection(formId: number, data: CreateSectionData): Promise<CreateSectionResponse> {
   try {
@@ -12,8 +17,6 @@ export async function createSection(formId: number, data: CreateSectionData): Pr
     const response = await httpClient<CreateSectionResponse>({ path, options })
     return response as CreateSectionResponse
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 400) throw new Error('Dados inválidos.')
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Formulário não encontrado.')
-    throw new Error('Falha ao criar seção.')
+    handleApiError(error, errors, 'Falha ao criar seção.')
   }
 }

@@ -1,7 +1,13 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, CreatePublicationData, CreatePublicationResponse } from '@/src/types'
+
+const errors: Record<number, string> = {
+  400: 'Dados inválidos.',
+  404: 'Formulário não encontrado.',
+  409: 'Formulário já publicado.',
+}
 
 export async function createPublication(
   formId: number,
@@ -15,9 +21,6 @@ export async function createPublication(
     const response = await httpClient<CreatePublicationResponse>({ path, options })
     return response as CreatePublicationResponse
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 400) throw new Error('Dados inválidos.')
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Formulário não encontrado.')
-    if (error instanceof ApiRequestError && error.status === 409) throw new Error('Formulário já publicado.')
-    throw new Error('Falha ao publicar formulário.')
+    handleApiError(error, errors, 'Falha ao publicar formulário.')
   }
 }

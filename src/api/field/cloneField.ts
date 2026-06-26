@@ -1,6 +1,6 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, FormField } from '@/src/types'
 
 export async function cloneField(formId: number, fieldId: number): Promise<FormField> {
@@ -11,7 +11,6 @@ export async function cloneField(formId: number, fieldId: number): Promise<FormF
     const response = await httpClient<FormField>({ path, options })
     return response as FormField
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Campo não encontrado.')
-    throw new Error('Falha ao duplicar campo.')
+    handleApiError(error, { 404: 'Campo não encontrado.' }, 'Falha ao duplicar campo.')
   }
 }

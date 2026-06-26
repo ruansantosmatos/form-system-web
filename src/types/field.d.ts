@@ -25,3 +25,13 @@ export type FormField = {
 }
 
 export type GetFormFieldsResponse = FormField[]
+
+export type SubmitAnswer = {
+  field_id: number
+  value?: string
+  option_ids?: number[]
+}
+
+export type SubmitFormData = {
+  answers: SubmitAnswer[]
+}

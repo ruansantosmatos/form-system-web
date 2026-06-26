@@ -1,6 +1,6 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, GetSectionsResponse } from '@/src/types'
 
 export async function getSectionsByFormId(formId: number): Promise<GetSectionsResponse> {
@@ -11,7 +11,6 @@ export async function getSectionsByFormId(formId: number): Promise<GetSectionsRe
     const response = await httpClient<GetSectionsResponse>({ path, options })
     return response as GetSectionsResponse
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Formulário não encontrado.')
-    throw new Error('Falha ao buscar seções.')
+    handleApiError(error, { 404: 'Formulário não encontrado.' }, 'Falha ao buscar seções.')
   }
 }

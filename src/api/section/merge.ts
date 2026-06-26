@@ -1,6 +1,6 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, SectionWithFields } from '@/src/types'
 
 export async function mergeSections(formId: number, sourceId: number, targetId: number): Promise<SectionWithFields> {
@@ -11,7 +11,6 @@ export async function mergeSections(formId: number, sourceId: number, targetId: 
     const response = await httpClient<SectionWithFields>({ path, options })
     return response as SectionWithFields
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Seção não encontrada.')
-    throw new Error('Falha ao mesclar seções.')
+    handleApiError(error, { 404: 'Seção não encontrada.' }, 'Falha ao mesclar seções.')
   }
 }

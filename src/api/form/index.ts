@@ -4,6 +4,9 @@ import { favoriteForm } from './favorite'
 import { getAllForms } from './getAll'
 import { getFormById } from './getById'
 import { updateForm } from './update'
+import { getFormConfig } from './getConfig'
+import { updateFormConfig } from './updateConfig'
+import { submitForm } from './submit'
 
 export const Form = {
   createForm,
@@ -12,4 +15,7 @@ export const Form = {
   getAllForms,
   getFormById,
   updateForm,
+  getFormConfig,
+  updateFormConfig,
+  submitForm,
 }

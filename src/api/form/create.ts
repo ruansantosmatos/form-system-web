@@ -1,6 +1,6 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError, getUserFromCookies } from '@/src/utils'
+import { handleApiError, getUserFromCookies } from '@/src/utils'
 import type { ApiCustomOptions, CreateFormData, CreateFormResponse } from '@/src/types'
 
 export async function createForm({ title, description }: CreateFormData): Promise<CreateFormResponse> {
@@ -17,7 +17,6 @@ export async function createForm({ title, description }: CreateFormData): Promis
     const response = await httpClient<CreateFormResponse>({ path, options })
     return response as CreateFormResponse
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 400) throw new Error('Dados inválidos.')
-    throw new Error('Falha ao criar formulário.')
+    handleApiError(error, { 400: 'Dados inválidos.' }, 'Falha ao criar formulário.')
   }
 }

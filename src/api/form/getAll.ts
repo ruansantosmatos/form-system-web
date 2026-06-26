@@ -1,6 +1,6 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, GetAllFormsParams, GetAllFormsResponse } from '@/src/types'
 
 export async function getAllForms(params: GetAllFormsParams = {}): Promise<GetAllFormsResponse> {
@@ -17,8 +17,6 @@ export async function getAllForms(params: GetAllFormsParams = {}): Promise<GetAl
     const response = await httpClient<GetAllFormsResponse>({ path, options })
     return response as GetAllFormsResponse
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 403)
-      throw new Error('Sem permissão para listar formulários.')
-    throw new Error('Falha ao buscar formulários.')
+    handleApiError(error, { 403: 'Sem permissão para listar formulários.' }, 'Falha ao buscar formulários.')
   }
 }

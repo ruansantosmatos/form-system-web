@@ -18,6 +18,7 @@ export async function updateFieldOption(
   try {
     const path = `/forms/${formId}/sections/${sectionId}/fields/${fieldId}/options/${optionId}`
     const body = JSON.stringify(data)
+
     const options: ApiCustomOptions = { method: 'PATCH', body }
     await httpClient({ path, options })
   } catch (error) {

@@ -18,3 +18,23 @@ export type Publication = {
 export type CreatePublicationResponse = Publication
 
 export type GetPublicationResponse = Publication
+
+export type PublicationConfigStatus = {
+  auth_required: boolean
+  not_started: boolean
+  expired: boolean
+  is_open: boolean
+  max_reached: boolean
+  accepting_responses: boolean
+  single_response: boolean
+  allow_edit_response: boolean
+}
+
+export type GetPublicationByHashResponse = {
+  id: number
+  form_id: number
+  hash: string
+  published_at: string
+  is_active: boolean
+  config_status: PublicationConfigStatus
+}

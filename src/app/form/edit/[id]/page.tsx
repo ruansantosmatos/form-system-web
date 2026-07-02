@@ -1,3 +1,4 @@
+'use server'
 import { Form } from '@/src/api/form'
 import { Field } from '@/src/api/field'
 import { Section } from '@/src/api/section'

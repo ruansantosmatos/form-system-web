@@ -7,23 +7,11 @@ import { Section } from '@/src/api/section'
 import { Publication } from '@/src/api/publication'
 import { Button } from '@/src/components/ui/button'
 import { ArrowLeft, Globe, TriangleAlert } from 'lucide-react'
-import { SectionHeader } from '@/src/features/preview/SectionHeader'
 import { QuestionCard } from '@/src/features/preview/QuestionCard'
+import { SectionHeader } from '@/src/features/preview/SectionHeader'
 import type { FormField, FieldCategory, FieldOption, SectionField } from '@/src/types'
 
 type Props = { searchParams: Promise<{ id?: string }> }
-
-const OPTION_TYPE_NAMES = new Set(['Multipla Escolha', 'Caixa de Seleção'])
-
-function buildTypeMap(categories: FieldCategory[]): Record<number, string> {
-  const map: Record<number, string> = {}
-  for (const cat of categories) {
-    for (const type of cat.fieldTypes) {
-      map[type.id] = type.name
-    }
-  }
-  return map
-}
 
 export default async function FormPreviewPage({ searchParams }: Props) {
   const { id } = await searchParams
@@ -44,6 +32,8 @@ export default async function FormPreviewPage({ searchParams }: Props) {
 
   const isPublished = publication?.is_active ?? false
 
+  const OPTION_TYPE_NAMES = new Set(['Multipla Escolha', 'Caixa de Seleção'])
+
   const allFields: Array<SectionField | FormField> = [...sections.flatMap(s => s.fields), ...formFields]
 
   const optionFieldIds = allFields.filter(f => OPTION_TYPE_NAMES.has(typeMap[f.type_id])).map(f => f.id)
@@ -55,6 +45,16 @@ export default async function FormPreviewPage({ searchParams }: Props) {
   const optionsMap: Record<number, FieldOption[]> = Object.fromEntries(
     optionFieldIds.map((fieldId, i) => [fieldId, optionResults[i]]),
   )
+
+  function buildTypeMap(categories: FieldCategory[]): Record<number, string> {
+    const map: Record<number, string> = {}
+    for (const cat of categories) {
+      for (const type of cat.fieldTypes) {
+        map[type.id] = type.name
+      }
+    }
+    return map
+  }
 
   return (
     <div className="fixed inset-0 z-60 flex flex-col overflow-hidden bg-indigo-50/60">

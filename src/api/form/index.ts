@@ -6,7 +6,6 @@ import { getFormById } from './getById'
 import { updateForm } from './update'
 import { getFormConfig } from './getConfig'
 import { updateFormConfig } from './updateConfig'
-import { submitForm } from './submit'
 
 export const Form = {
   createForm,
@@ -17,5 +16,4 @@ export const Form = {
   updateForm,
   getFormConfig,
   updateFormConfig,
-  submitForm,
 }

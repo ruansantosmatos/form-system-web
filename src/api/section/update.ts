@@ -1,7 +1,12 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, UpdateSectionItem } from '@/src/types'
+
+const errors: Record<number, string> = {
+  400: 'Dados inválidos.',
+  404: 'Formulário não encontrado.',
+}
 
 export async function updateSections(formId: number, sections: UpdateSectionItem[]): Promise<void> {
   try {
@@ -11,8 +16,6 @@ export async function updateSections(formId: number, sections: UpdateSectionItem
     const options: ApiCustomOptions = { method: 'PATCH', body }
     await httpClient({ path, options })
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 400) throw new Error('Dados inválidos.')
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Formulário não encontrado.')
-    throw new Error('Falha ao atualizar seções.')
+    handleApiError(error, errors, 'Falha ao atualizar seções.')
   }
 }

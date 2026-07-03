@@ -1,6 +1,6 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions } from '@/src/types'
 
 export async function deleteSection(formId: number, sectionId: number): Promise<void> {
@@ -9,7 +9,6 @@ export async function deleteSection(formId: number, sectionId: number): Promise<
     const options: ApiCustomOptions = { method: 'DELETE' }
     await httpClient({ path, options })
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Seção não encontrada.')
-    throw new Error('Falha ao deletar seção.')
+    handleApiError(error, { 404: 'Seção não encontrada.' }, 'Falha ao deletar seção.')
   }
 }

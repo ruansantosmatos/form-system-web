@@ -74,7 +74,7 @@ export function FormSectionCard({
     description: section.description ?? 'Sem descrição',
   })
 
-  const [questions, setQuestions] = useState<QuestionEntry[]>([])
+  const [questions, setQuestions] = useState<QuestionEntry[]>(() => section.fields.map(toQuestionEntry))
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
 
   const { saveStatus, scheduleUpdate } = useAutoSave<typeof values>({ onError })
@@ -146,13 +146,24 @@ export function FormSectionCard({
     scheduleUpdate(next => SectionApi.updateSections(formId, [{ id: section.id, ...next }]), next)
   }
 
-  async function getSectionFields() {
+  async function getSectionFields(): Promise<SectionField[]> {
     try {
       const fields = await SectionApi.getFieldsBySectionId(formId, section.id)
       setQuestions(fields.map(toQuestionEntry))
+      return fields
     } catch (error) {
       const exception = (error as Error).message
       onError?.(exception)
+      return []
+    }
+  }
+
+  async function handleDuplicateQuestion(fieldId: number) {
+    try {
+      await SectionApi.cloneField(formId, section.id, fieldId)
+      await getSectionFields()
+    } catch (error) {
+      onError?.((error as Error).message)
     }
   }
 
@@ -200,19 +211,21 @@ export function FormSectionCard({
     try {
       const defaultCategory = fieldCategories[0]
       const defaultType = defaultCategory?.fieldTypes[0]
-
-      const required = false
-      const label = 'Pergunta'
-
-      const type_id = defaultType?.id
-      const order = questions.length > 0 ? Math.max(...questions.map(q => q.order)) + 1 : 1
-      const category_id = defaultCategory.id
-
       if (!defaultCategory || !defaultType) return
-      const data: CreateFieldData = { label, order, type_id, required, category_id }
+
+      const currentFields = await getSectionFields()
+      const order = currentFields.length > 0 ? Math.max(...currentFields.map(f => f.order)) + 1 : 1
+
+      const data: CreateFieldData = {
+        label: 'Pergunta',
+        order,
+        type_id: defaultType.id,
+        required: false,
+        category_id: defaultCategory.id,
+      }
 
       await SectionApi.createField(formId, section.id, data)
-      getSectionFields()
+      await getSectionFields()
     } catch (error) {
       const exception = (error as Error).message
       onError?.(exception)
@@ -224,7 +237,7 @@ export function FormSectionCard({
       <span className="mb-2 inline-flex items-center rounded-full bg-indigo-600 px-3 py-1 text-xs font-medium text-white select-none">
         Seção {order} de {totalSections}
       </span>
-      <div className="group/card relative overflow-hidden rounded-lg border-l-6 border-l-indigo-600 bg-white shadow-sm">
+      <div className="group/card relative overflow-hidden rounded-lg border-t-6 border-t-indigo-600 bg-white shadow-sm">
         <div className="px-6 py-5 sm:px-8 sm:py-6">
           <AutoResizeTextarea
             value={values.title}
@@ -307,6 +320,7 @@ export function FormSectionCard({
                   onDeleteOption={handleDeleteOption(q.key)}
                   onUpdateOption={handleUpdateOption(q.key)}
                   onDelete={() => handleDeleteQuestion(q.key)}
+                  onDuplicate={() => handleDuplicateQuestion(q.key)}
                   onUpdate={(values: FieldValues) => handleUpdateQuestion(q.key, values)}
                 />
               ))}

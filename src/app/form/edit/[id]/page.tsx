@@ -1,5 +1,6 @@
-import { Field } from '@/src/api/field'
+'use server'
 import { Form } from '@/src/api/form'
+import { Field } from '@/src/api/field'
 import { Section } from '@/src/api/section'
 import { FormPageContent } from '@/src/features/form/FormPageContent'
 
@@ -20,6 +21,7 @@ export default async function FormPage({ params }: { params: Promise<{ id: strin
       initialSections={sections}
       description={form.description}
       fieldCategories={fieldCategories}
+      initialFavorite={form.is_favorite}
     />
   )
 }

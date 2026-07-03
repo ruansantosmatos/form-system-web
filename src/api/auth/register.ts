@@ -1,6 +1,6 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, RegisterData, RegisterResponse } from '@/src/types'
 
 export async function register({ name, email, password }: RegisterData): Promise<RegisterResponse | Error> {
@@ -12,7 +12,6 @@ export async function register({ name, email, password }: RegisterData): Promise
     const response = await httpClient<RegisterResponse>({ path, options })
     return response
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 409) throw new Error('Este e-mail já está em uso.')
-    throw new Error('Falha ao realizar o cadastro.')
+    handleApiError(error, { 409: 'Este e-mail já está em uso.' }, 'Falha ao realizar o cadastro.')
   }
 }

@@ -2,7 +2,7 @@
 import { Form } from '@/src/api/form'
 import { useUser } from '@/src/hooks'
 import { useState, useEffect } from 'react'
-import type { FormSummary } from '@/src/types'
+import type { Form as FormType } from '@/src/types'
 import { Input } from '@/src/components/ui/input'
 import { Blocks, Search, X, TriangleAlert } from 'lucide-react'
 import { AccountPopover } from '@/src/features/home/AccountPopover'
@@ -14,7 +14,7 @@ import { Alert, AlertTitle, AlertDescription } from '@/src/components/ui/alert'
 export default function Home() {
   const { user } = useUser()
   const [isLoading, setIsLoading] = useState(true)
-  const [forms, setForms] = useState<FormSummary[]>([])
+  const [forms, setForms] = useState<FormType[]>([])
   const [exception, setException] = useState<string | null>(null)
 
   useEffect(() => {

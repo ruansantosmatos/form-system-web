@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { Form } from '@/src/api/form'
 import { FormDialog } from './FormDialog'
-import type { FormSummary } from '@/src/types'
+import type { Form as FormType } from '@/src/types'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { FormThumbnail } from '@/src/components'
@@ -23,7 +23,7 @@ import {
 } from '@/src/components/ui/dropdown-menu'
 
 interface RecentFormsSectionProps {
-  forms: FormSummary[]
+  forms: FormType[]
   isLoading?: boolean
   onSuccess: () => void
   onError: (message: string) => void
@@ -36,8 +36,8 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
   const [isListView, setIsListView] = useState(false)
   const [isSortedAZ, setIsSortedAZ] = useState(false)
   const [isUpdating, startUpdateTransition] = useTransition()
-  const [formToEdit, setFormToEdit] = useState<FormSummary | null>(null)
-  const [formToDelete, setFormToDelete] = useState<FormSummary | null>(null)
+  const [formToEdit, setFormToEdit] = useState<FormType | null>(null)
+  const [formToDelete, setFormToDelete] = useState<FormType | null>(null)
 
   function formatLastOpened(dateStr: string | null, fallback: string): string {
     const date = new Date(dateStr ?? fallback)
@@ -49,19 +49,19 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
     onSortChange(pressed ? 'desc' : undefined)
   }
 
-  function handleEditClick(form: FormSummary, event: React.MouseEvent) {
+  function handleEditClick(form: FormType, event: React.MouseEvent) {
     event.stopPropagation()
     setFormToEdit(form)
     setEditKey(k => k + 1)
   }
 
-  function handleDeleteClick(form: FormSummary, event: React.MouseEvent) {
+  function handleDeleteClick(form: FormType, event: React.MouseEvent) {
     event.stopPropagation()
     setFormToDelete(form)
   }
 
-  function handleFormClick(form: FormSummary) {
-    router.push(`/form/${form.id}`)
+  function handleFormClick(form: FormType) {
+    router.push(`/form/edit/${form.id}`)
   }
 
   function onEditSubmit(data: CreateFormValues) {
@@ -175,9 +175,7 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
               ),
             )
           ) : forms.length === 0 ? (
-            <div
-              className={`${isListView ? '' : 'col-span-full'}flex flex-col items-center justify-center py-16 text-center`}
-            >
+            <div className={'flex flex-col items-center justify-center py-16 text-center'}>
               <FileX2 className="text-muted-foreground/30 mb-4 size-12" />
               <p className="text-foreground text-sm font-medium">Nenhum formulário encontrado</p>
             </div>
@@ -228,7 +226,7 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
                   </div>
                   <CardContent className="px-3 py-2.5">
                     <Link
-                      href={`/form/${form.id}`}
+                      href={`/form/edit/${form.id}`}
                       onClick={e => e.stopPropagation()}
                       className="block truncate text-xs leading-snug font-medium sm:text-sm"
                     >

@@ -1,9 +1,12 @@
 'use client'
 import { CSS } from '@dnd-kit/utilities'
-import type { Section } from '@/src/types'
 import { useState, useEffect } from 'react'
-import { Button } from '@/src/components/ui/button'
 import { GripVertical } from 'lucide-react'
+import { Button } from '@/src/components/ui/button'
+import type { SectionWithFields } from '@/src/types'
+import { restrictToVerticalAxis, restrictToWindowEdges } from '@dnd-kit/modifiers'
+import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/src/components/ui/dialog'
 import {
   closestCenter,
   DndContext,
@@ -13,21 +16,18 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core'
-import { restrictToVerticalAxis, restrictToWindowEdges } from '@dnd-kit/modifiers'
-import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/src/components/ui/dialog'
 
 interface SortableItemProps {
-  section: Section
+  section: SectionWithFields
   index: number
   total: number
 }
 
 interface ReorderSectionsDialogProps {
   open: boolean
-  sections: Section[]
+  sections: SectionWithFields[]
   onOpenChange: (open: boolean) => void
-  onSave: (reordered: Section[]) => Promise<void>
+  onSave: (reordered: SectionWithFields[]) => Promise<void>
 }
 
 function SortableItem({ section, index, total }: SortableItemProps) {
@@ -63,7 +63,7 @@ function SortableItem({ section, index, total }: SortableItemProps) {
 
 export function ReorderSectionsDialog({ open, sections, onOpenChange, onSave }: ReorderSectionsDialogProps) {
   const [saving, setSaving] = useState(false)
-  const [localSections, setLocalSections] = useState<Section[]>(sections)
+  const [localSections, setLocalSections] = useState<SectionWithFields[]>(sections)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),

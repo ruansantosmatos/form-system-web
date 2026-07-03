@@ -6,18 +6,18 @@ import { useSortable } from '@dnd-kit/sortable'
 import { Switch } from '@/src/components/ui/switch'
 import { FieldTypePreview } from './FieldTypePreview'
 import { AutoResizeTextarea } from '@/src/components'
-import { ChevronDown, Copy, GripVertical, Image, Trash2 } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useReducer, useState } from 'react'
+import { ChevronDown, Copy, GripVertical, Image, Trash2 } from 'lucide-react'
 import type { CreateFieldOptionData, FieldCategory, FieldOption } from '@/src/types'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuLabel,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from '@/src/components/ui/dropdown-menu'
 
 export type FieldValues = {
@@ -99,7 +99,7 @@ export function FormQuestionCard({
       ref={setNodeRef}
       suppressHydrationWarning
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}
-      className="group/card relative rounded-lg border-l-6 border-l-indigo-600 bg-white shadow-sm"
+      className="group/card relative rounded-lg bg-white shadow-sm"
     >
       <button
         {...attributes}
@@ -167,21 +167,9 @@ export function FormQuestionCard({
         <div className="mt-3 flex items-center justify-end gap-1">
           {saveStatus !== 'idle' && (
             <p className="text-muted-foreground mr-auto text-xs">
-              {saveStatus === 'saving' ? 'Salvando…' : 'Alterações salvas'}
+              {saveStatus === 'saving' ? 'Salvando…' : 'Alterações Salvas'}
             </p>
           )}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={onDuplicate}
-                className="text-muted-foreground hover:text-foreground flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors hover:bg-gray-100"
-              >
-                <Image className="size-4" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">Adicionar imagem</TooltipContent>
-          </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <button

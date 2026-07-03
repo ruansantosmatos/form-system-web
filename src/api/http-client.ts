@@ -44,7 +44,8 @@ export async function httpClient<T>({ path, options }: ApiRequestOptions): Promi
 
   if (response.status === 204) return undefined as T
 
-  const data = await response.json()
+  const text = await response.text()
+  if (!text) return undefined as T
 
-  return data as T
+  return JSON.parse(text) as T
 }

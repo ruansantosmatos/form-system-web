@@ -1,6 +1,6 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, GetFormFieldsResponse } from '@/src/types'
 
 export async function getFieldsByFormId(formId: number): Promise<GetFormFieldsResponse> {
@@ -11,7 +11,6 @@ export async function getFieldsByFormId(formId: number): Promise<GetFormFieldsRe
     const response = await httpClient<GetFormFieldsResponse>({ path, options })
     return (response as GetFormFieldsResponse) ?? []
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Formulário não encontrado.')
-    throw new Error('Falha ao buscar campos.')
+    handleApiError(error, { 404: 'Formulário não encontrado.' }, 'Falha ao buscar campos.')
   }
 }

@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Form } from '@/src/api/form'
 import { useAutoSave } from '@/src/hooks'
-import { MoreVertical, ArrowUpDown, CirclePlus, Rows2 } from 'lucide-react'
+import { MoreVertical, ArrowUpDown, Spline, CirclePlus, Rows2 } from 'lucide-react'
 import { AutoResizeTextarea } from '@/src/components'
 import {
   DropdownMenu,
@@ -16,12 +16,22 @@ interface FormHeaderCardProps {
   title?: string
   description?: string
   onReorder?: () => void
+  onMergeSections?: () => void
   onError?: (message: string) => void
   onAddQuestion?: () => void
   onAddSection?: () => void
 }
 
-export function FormHeaderCard({ formId, title = '', description = '', onReorder, onError, onAddQuestion, onAddSection }: FormHeaderCardProps) {
+export function FormHeaderCard({
+  formId,
+  title = '',
+  description = '',
+  onReorder,
+  onMergeSections,
+  onError,
+  onAddQuestion,
+  onAddSection,
+}: FormHeaderCardProps) {
   const [values, setValues] = useState({ title, description })
   const { saveStatus, scheduleUpdate } = useAutoSave<typeof values>({ onError })
 
@@ -43,15 +53,13 @@ export function FormHeaderCard({ formId, title = '', description = '', onReorder
               <MoreVertical className="size-4" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" onCloseAutoFocus={e => e.preventDefault()}>
+          <DropdownMenuContent align="end" onCloseAutoFocus={e => e.preventDefault()} className="w-44">
             <DropdownMenuItem className="cursor-pointer gap-2" onClick={onReorder}>
               <ArrowUpDown className="size-4" />
               Reorganizar seções
             </DropdownMenuItem>
-          </DropdownMenuContent>
-          <DropdownMenuContent align="end" onCloseAutoFocus={e => e.preventDefault()}>
-            <DropdownMenuItem className="cursor-pointer gap-2" onClick={onReorder}>
-              <ArrowUpDown className="size-4" />
+            <DropdownMenuItem className="cursor-pointer gap-2" onClick={onMergeSections}>
+              <Spline className="size-4" />
               Mesclar seções
             </DropdownMenuItem>
           </DropdownMenuContent>

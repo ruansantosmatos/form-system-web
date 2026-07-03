@@ -36,7 +36,9 @@ export type SectionField = {
   updated_at: string | null
 }
 
-export type SectionWithFields = Section
+export type SectionWithFields = Section & {
+  fields: SectionField[]
+}
 
 export type GetSectionsResponse = SectionWithFields[]
 

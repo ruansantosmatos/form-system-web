@@ -34,9 +34,10 @@ export function OptionsEditor({
   onLoadOptions,
   onError,
 }: OptionsEditorProps) {
-  const [options, setOptions] = useState<OptionEntry[]>(() => initialOptions.map(toEntry))
+  const delayUpdate = 500
   const isCheckbox = typeName === 'Caixa de Seleção'
-  const { scheduleUpdate } = useAutoSave<OptionEntry>({ onError })
+  const [options, setOptions] = useState<OptionEntry[]>(() => initialOptions.map(toEntry))
+  const { scheduleUpdate } = useAutoSave<OptionEntry>({ onError, delay: delayUpdate })
 
   useEffect(() => {
     setOptions(initialOptions.map(toEntry))

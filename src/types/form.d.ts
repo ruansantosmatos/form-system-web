@@ -3,16 +3,11 @@ export type Form = {
   user_id: number
   title: string
   description?: string
-  published: boolean
+  is_favorite: boolean
   created_at: string
   updated_at: string | null
   last_opened_at: string | null
 }
-
-export type FormSummary = Pick<
-  Form,
-  'id' | 'title' | 'description' | 'published' | 'created_at' | 'updated_at' | 'last_opened_at'
->
 
 export type CreateFormData = {
   title: string
@@ -35,7 +30,7 @@ export type GetAllFormsParams = {
 }
 
 export type GetAllFormsResponse = {
-  data: FormSummary[]
+  data: Form[]
   meta: {
     total: number
     page: number

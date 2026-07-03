@@ -1,7 +1,12 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, GetFormByIdResponse } from '@/src/types'
+
+const errors: Record<number, string> = {
+  403: 'Sem permissão para acessar este formulário.',
+  404: 'Formulário não encontrado.',
+}
 
 export async function getFormById(id: number): Promise<GetFormByIdResponse> {
   try {
@@ -11,9 +16,6 @@ export async function getFormById(id: number): Promise<GetFormByIdResponse> {
     const response = await httpClient<GetFormByIdResponse>({ path, options })
     return response as GetFormByIdResponse
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 403)
-      throw new Error('Sem permissão para acessar este formulário.')
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Formulário não encontrado.')
-    throw new Error('Falha ao buscar formulário.')
+    handleApiError(error, errors, 'Falha ao buscar formulário.')
   }
 }

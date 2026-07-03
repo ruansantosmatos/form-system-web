@@ -1,6 +1,6 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, GetFieldCategoriesResponse } from '@/src/types'
 
 export async function getFieldCategories(): Promise<GetFieldCategoriesResponse> {
@@ -11,7 +11,6 @@ export async function getFieldCategories(): Promise<GetFieldCategoriesResponse> 
     const response = await httpClient<GetFieldCategoriesResponse>({ path, options })
     return response as GetFieldCategoriesResponse
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Categorias não encontradas.')
-    throw new Error('Falha ao buscar categorias de campos.')
+    handleApiError(error, { 404: 'Categorias não encontradas.' }, 'Falha ao buscar categorias de campos.')
   }
 }

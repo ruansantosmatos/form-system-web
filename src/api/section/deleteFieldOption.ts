@@ -1,6 +1,6 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions } from '@/src/types'
 
 export async function deleteFieldOption(
@@ -14,7 +14,6 @@ export async function deleteFieldOption(
     const options: ApiCustomOptions = { method: 'DELETE' }
     await httpClient({ path, options })
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Opção não encontrada.')
-    throw new Error('Falha ao deletar opção.')
+    handleApiError(error, { 404: 'Opção não encontrada.' }, 'Falha ao deletar opção.')
   }
 }

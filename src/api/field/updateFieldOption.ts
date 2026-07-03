@@ -1,7 +1,12 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, UpdateFieldOptionData } from '@/src/types'
+
+const errors: Record<number, string> = {
+  400: 'Dados inválidos.',
+  404: 'Opção não encontrada.',
+}
 
 export async function updateFieldOption(
   formId: number,
@@ -15,8 +20,6 @@ export async function updateFieldOption(
     const options: ApiCustomOptions = { method: 'PATCH', body }
     await httpClient({ path, options })
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 400) throw new Error('Dados inválidos.')
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Opção não encontrada.')
-    throw new Error('Falha ao atualizar opção.')
+    handleApiError(error, errors, 'Falha ao atualizar opção.')
   }
 }

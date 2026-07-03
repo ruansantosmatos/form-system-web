@@ -1,7 +1,12 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, CreateFieldData, CreateFieldResponse } from '@/src/types'
+
+const errors: Record<number, string> = {
+  400: 'Dados inválidos.',
+  404: 'Formulário não encontrado.',
+}
 
 export async function createField(formId: number, data: CreateFieldData): Promise<CreateFieldResponse> {
   try {
@@ -12,8 +17,6 @@ export async function createField(formId: number, data: CreateFieldData): Promis
     const response = await httpClient<CreateFieldResponse>({ path, options })
     return response as CreateFieldResponse
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 400) throw new Error('Dados inválidos.')
-    if (error instanceof ApiRequestError && error.status === 404) throw new Error('Formulário não encontrado.')
-    throw new Error('Falha ao criar campo.')
+    handleApiError(error, errors, 'Falha ao criar campo.')
   }
 }

@@ -1,6 +1,6 @@
 'use server'
 import { httpClient } from '../http-client'
-import { ApiRequestError } from '@/src/utils'
+import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, LoginData, LoginResponse } from '@/src/types'
 
 export async function login({ email, password, remember_me }: LoginData): Promise<LoginResponse | Error> {
@@ -12,7 +12,6 @@ export async function login({ email, password, remember_me }: LoginData): Promis
     const response = await httpClient<LoginResponse>({ path, options })
     return response
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 400) throw new Error('Email ou senha inválidos.')
-    throw new Error('Falha ao realizar login.')
+    handleApiError(error, { 400: 'Email ou senha inválidos.' }, 'Falha ao realizar login.')
   }
 }

@@ -1,6 +1,4 @@
-import type { SectionWithFields } from '@/src/types'
-
-export function SectionHeader({ section }: { section: SectionWithFields }) {
+export function SectionHeader({ section }: { section: { title?: string | null; description?: string | null } }) {
   return (
     <div className="overflow-hidden rounded-lg border-t-6 border-t-indigo-600 bg-white shadow-sm">
       <div className="px-6 py-5 sm:px-8 sm:py-6">

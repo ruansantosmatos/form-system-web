@@ -3,11 +3,17 @@ import { RefreshTokenBody } from './types/api'
 import { NextRequest, NextResponse } from 'next/server'
 import { parseSetCookie } from './utils/parse-set-cookie'
 
-const PUBLIC_ROUTES = ['/login', '/register']
+// Rotas que usuários autenticados não devem acessar (redirecionam para /home)
+const GUEST_ONLY_ROUTES = ['/login', '/register']
+
+// Rotas acessíveis por todos (autenticados ou não)
+const OPEN_ROUTES = ['/form/respond']
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
-  const isPublicRoute = PUBLIC_ROUTES.some(route => pathname.startsWith(route))
+  const isGuestOnly = GUEST_ONLY_ROUTES.some(route => pathname.startsWith(route))
+  const isOpenRoute = OPEN_ROUTES.some(route => pathname.startsWith(route))
+  const isPublicRoute = isGuestOnly || isOpenRoute
 
   const access_token = request.cookies.get('access_token')?.value
   const refresh_token = request.cookies.get('refresh_token')?.value
@@ -15,7 +21,7 @@ export async function proxy(request: NextRequest) {
 
   const isAuthenticated = !!access_token
 
-  if (isAuthenticated && isPublicRoute) return NextResponse.redirect(new URL('/home', request.url))
+  if (isAuthenticated && isGuestOnly) return NextResponse.redirect(new URL('/home', request.url))
 
   if (isAuthenticated) return NextResponse.next()
 
@@ -42,7 +48,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
-  const response = isPublicRoute ? NextResponse.redirect(new URL('/home', request.url)) : NextResponse.next()
+  const response = isGuestOnly ? NextResponse.redirect(new URL('/home', request.url)) : NextResponse.next()
 
   for (const header of refreshResponse.headers.getSetCookie?.() ?? []) {
     const { name, value, ...options } = parseSetCookie(header)

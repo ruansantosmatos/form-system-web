@@ -10,7 +10,11 @@ const errors: Record<number, string> = {
   422: 'O formulário está fora do período de coleta.',
 }
 
-export async function updateSubmission(formId: number, submissionId: number, data: SubmitFormData): Promise<void> {
+export async function updateSubmission(
+  formId: number,
+  submissionId: number,
+  data: Pick<SubmitFormData, 'answers'>,
+): Promise<void> {
   try {
     const path = `/forms/${formId}/submissions/${submissionId}`
     const body = JSON.stringify(data)

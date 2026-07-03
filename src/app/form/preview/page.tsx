@@ -3,13 +3,14 @@ import { Fragment } from 'react'
 import { Form } from '@/src/api/form'
 import { Field } from '@/src/api/field'
 import { notFound } from 'next/navigation'
+import { buildTypeMap } from '@/src/utils'
 import { Section } from '@/src/api/section'
 import { Publication } from '@/src/api/publication'
 import { Button } from '@/src/components/ui/button'
 import { ArrowLeft, Globe, TriangleAlert } from 'lucide-react'
 import { QuestionCard } from '@/src/features/preview/QuestionCard'
 import { SectionHeader } from '@/src/features/preview/SectionHeader'
-import type { FormField, FieldCategory, FieldOption, SectionField } from '@/src/types'
+import type { FormField, FieldOption, SectionField } from '@/src/types'
 
 type Props = { searchParams: Promise<{ id?: string }> }
 
@@ -45,16 +46,6 @@ export default async function FormPreviewPage({ searchParams }: Props) {
   const optionsMap: Record<number, FieldOption[]> = Object.fromEntries(
     optionFieldIds.map((fieldId, i) => [fieldId, optionResults[i]]),
   )
-
-  function buildTypeMap(categories: FieldCategory[]): Record<number, string> {
-    const map: Record<number, string> = {}
-    for (const cat of categories) {
-      for (const type of cat.fieldTypes) {
-        map[type.id] = type.name
-      }
-    }
-    return map
-  }
 
   return (
     <div className="fixed inset-0 z-60 flex flex-col overflow-hidden bg-indigo-50/60">

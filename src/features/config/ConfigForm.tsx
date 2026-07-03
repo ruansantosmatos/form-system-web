@@ -38,6 +38,15 @@ export function ConfigForm({ formId, initialConfig }: ConfigFormProps) {
     setDirty(true)
   }
 
+  function handleAllowAnonymousChange(value: boolean) {
+    setConfig(prev => ({
+      ...prev,
+      allow_anonymous: value,
+      ...(value && { single_response_per_user: false, allow_edit_response: false }),
+    }))
+    setDirty(true)
+  }
+
   function toDateInput(value: string | null | undefined): string {
     if (!value) return ''
     const d = new Date(value)
@@ -121,7 +130,7 @@ export function ConfigForm({ formId, initialConfig }: ConfigFormProps) {
             <Switch
               id="allow_anonymous"
               checked={config.allow_anonymous}
-              onCheckedChange={v => update('allow_anonymous', v)}
+              onCheckedChange={handleAllowAnonymousChange}
             />
           </SettingRow>
           <SettingRow

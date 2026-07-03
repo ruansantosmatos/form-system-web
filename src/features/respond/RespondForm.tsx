@@ -1,4 +1,5 @@
 'use client'
+import { useUser } from '@/src/hooks'
 import { SubmittedCard } from './SubmittedCard'
 import { Submission } from '@/src/api/submission'
 import { Button } from '@/src/components/ui/button'
@@ -9,10 +10,9 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import { SectionHeader } from '@/src/features/preview/SectionHeader'
 import { BLOCK_RULES, BlockContext, CUSTOM_BLOCK_RULES } from '@/src/utils/block-rules-const'
 import type {
-  FormField,
-  FieldOption,
-  SectionWithFields,
-  GetFormByIdResponse,
+  PublicField,
+  PublicSection,
+  PublicFormInfo,
   PublicationConfigStatus,
   GetSubmissionResponse,
 } from '@/src/types'
@@ -22,26 +22,17 @@ type AnswerMap = Record<number, AnswerEntry>
 type AnswerEntry = { value?: string; optionIds?: number[] }
 
 interface RespondFormProps {
+  hash: string
   formId: number
-  formFields: FormField[]
+  fields: PublicField[]
   isAuthenticated: boolean
-  form: GetFormByIdResponse
-  sections: SectionWithFields[]
-  typeMap: Record<number, string>
-  optionsMap: Record<number, FieldOption[]>
+  form: PublicFormInfo
+  sections: PublicSection[]
   configStatus: PublicationConfigStatus
 }
 
-export function RespondForm({
-  formId,
-  form,
-  sections,
-  formFields,
-  typeMap,
-  optionsMap,
-  configStatus,
-  isAuthenticated,
-}: RespondFormProps) {
+export function RespondForm({ hash, formId, form, sections, fields, configStatus, isAuthenticated }: RespondFormProps) {
+  const { user } = useUser()
   const [answers, setAnswers] = useState<AnswerMap>({})
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -59,8 +50,8 @@ export function RespondForm({
   const effectiveBlockMessage = defaultBlockMessage ?? customBlockMessage
 
   const errorFieldIds = useMemo(
-    () => (attemptedSubmit ? new Set(getEmptyRequiredIds(sections, formFields, answers)) : new Set<number>()),
-    [attemptedSubmit, answers, sections, formFields],
+    () => (attemptedSubmit ? new Set(getEmptyRequiredIds(sections, fields, answers)) : new Set<number>()),
+    [attemptedSubmit, answers, sections, fields],
   )
 
   function getBlockMessage(status: PublicationConfigStatus): string | null {
@@ -71,14 +62,14 @@ export function RespondForm({
     return CUSTOM_BLOCK_RULES.find(([check]) => check(ctx))?.[1] ?? null
   }
 
-  function getAllFields(sections: SectionWithFields[], formFields: FormField[]) {
+  function getAllFields(sections: PublicSection[], fields: PublicField[]) {
     const sectionFields = sections.slice().flatMap(s => s.fields.slice().sort((a, b) => a.order - b.order))
-    const standalone = formFields.slice().sort((a, b) => a.order - b.order)
+    const standalone = fields.slice().sort((a, b) => a.order - b.order)
     return [...sectionFields, ...standalone]
   }
 
-  function getEmptyRequiredIds(sections: SectionWithFields[], formFields: FormField[], answers: AnswerMap) {
-    return getAllFields(sections, formFields)
+  function getEmptyRequiredIds(sections: PublicSection[], fields: PublicField[], answers: AnswerMap) {
+    return getAllFields(sections, fields)
       .filter(f => f.required && !answers[f.id]?.value && !answers[f.id]?.optionIds?.length)
       .map(f => f.id)
   }
@@ -90,7 +81,6 @@ export function RespondForm({
   function handleClear() {
     setAnswers({})
     setError(null)
-
     setAttemptedSubmit(false)
     setEditingSubmissionId(null)
   }
@@ -133,7 +123,7 @@ export function RespondForm({
   async function handleSubmit() {
     try {
       setAttemptedSubmit(true)
-      const emptyIds = getEmptyRequiredIds(sections, formFields, answers)
+      const emptyIds = getEmptyRequiredIds(sections, fields, answers)
 
       if (emptyIds.length > 0) return
 
@@ -146,9 +136,14 @@ export function RespondForm({
         ...(ans.optionIds?.length && { option_ids: ans.optionIds }),
       }))
 
+      const data = {
+        answers: payload,
+        ...(isAuthenticated && user && { respondent_id: user.id }),
+      }
+
       editingSubmissionId
-        ? await Submission.updateSubmission(formId, editingSubmissionId, { answers: payload })
-        : await Submission.submitForm(formId, { answers: payload })
+        ? await Submission.updateSubmission(formId, editingSubmissionId, data)
+        : await Submission.submitForm(formId, data)
 
       setSubmitted(true)
     } catch (e) {
@@ -160,7 +155,7 @@ export function RespondForm({
   }
 
   if (configStatus.auth_required && !isAuthenticated) {
-    return <AuthRequiredCard />
+    return <AuthRequiredCard hash={hash} />
   }
 
   if (submitted) {
@@ -174,15 +169,15 @@ export function RespondForm({
           <div className="px-6 py-5 sm:px-8 sm:py-6">
             <h1 className="text-2xl font-normal">{form.title}</h1>
             {form.description && <p className="text-muted-foreground mt-2 text-sm">{form.description}</p>}
-            <p className="mt-4 text-right text-xs text-gray-400">
+            <p className="mt-4 text-left text-sm text-gray-400">
               <span className="text-red-500">*</span> Campos obrigatórios
             </p>
           </div>
         </div>
         {effectiveBlockMessage && (
-          <div className="flex items-start gap-3 rounded-lg bg-white px-6 py-5 shadow-sm">
+          <div className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-6 py-5 shadow-sm">
             <TriangleAlert className="mt-0.5 size-5 shrink-0 text-amber-500" />
-            <p className="text-sm text-gray-700">{effectiveBlockMessage}</p>
+            <p className="text-sm font-medium text-amber-800">{effectiveBlockMessage}</p>
           </div>
         )}
         {sections.slice().map(section => (
@@ -192,9 +187,7 @@ export function RespondForm({
               <RespondQuestionCard
                 key={field.id}
                 field={field}
-                options={optionsMap[field.id]}
                 value={answers[field.id]?.value}
-                typeName={typeMap[field.type_id]}
                 hasError={errorFieldIds.has(field.id)}
                 optionIds={answers[field.id]?.optionIds}
                 onChange={(v, ids) => handleChange(field.id, v, ids)}
@@ -202,13 +195,11 @@ export function RespondForm({
             ))}
           </Fragment>
         ))}
-        {formFields.slice().map(field => (
+        {fields.slice().map(field => (
           <RespondQuestionCard
             key={field.id}
             field={field}
-            options={optionsMap[field.id]}
             value={answers[field.id]?.value}
-            typeName={typeMap[field.type_id]}
             hasError={errorFieldIds.has(field.id)}
             optionIds={answers[field.id]?.optionIds}
             onChange={(v, ids) => handleChange(field.id, v, ids)}

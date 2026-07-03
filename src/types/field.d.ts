@@ -34,4 +34,5 @@ export type SubmitAnswer = {
 
 export type SubmitFormData = {
   answers: SubmitAnswer[]
+  respondent_id?: number
 }

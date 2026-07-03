@@ -1,26 +1,16 @@
 'use client'
-import type { SectionField, FormField, FieldOption } from '@/src/types'
+import type { PublicField } from '@/src/types'
 import { RespondFieldInput } from './RespondFieldInput'
 
 interface RespondQuestionCardProps {
-  field: SectionField | FormField
-  typeName?: string
-  options?: FieldOption[]
+  field: PublicField
   value?: string
   optionIds?: number[]
   hasError?: boolean
   onChange: (value?: string, optionIds?: number[]) => void
 }
 
-export function RespondQuestionCard({
-  field,
-  typeName,
-  options,
-  value,
-  optionIds,
-  hasError,
-  onChange,
-}: RespondQuestionCardProps) {
+export function RespondQuestionCard({ field, value, optionIds, hasError, onChange }: RespondQuestionCardProps) {
   return (
     <div className="rounded-lg bg-white px-6 py-5 shadow-sm sm:px-8 sm:py-6">
       <p className="mb-3 text-base font-medium">
@@ -29,8 +19,8 @@ export function RespondQuestionCard({
       </p>
       <RespondFieldInput
         value={value}
-        options={options}
-        typeName={typeName}
+        options={field.options}
+        typeName={field.type}
         optionIds={optionIds}
         hasError={hasError}
         onChange={onChange}

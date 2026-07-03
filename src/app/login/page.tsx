@@ -16,6 +16,8 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
 
+  const redirect = searchParams.get('redirect')
+
   const oauthErrorParams = searchParams.get('error')
 
   const oauthError = oauthErrorParams ? 'Ocorreu um erro ao realizar o login social' : null
@@ -38,7 +40,7 @@ export default function Login() {
       const remember_me = data.remember
 
       await Auth.login({ email, password, remember_me })
-      route.push('/home')
+      route.push(redirect ?? '/home')
     } catch (error) {
       const exception = (error as Error).message
       setServerError(exception)
@@ -150,7 +152,10 @@ export default function Login() {
           </form>
           <p className="text-muted-foreground text-center text-sm">
             Ainda não tem uma conta?{' '}
-            <a href="/register" className="font-medium text-indigo-600 hover:text-indigo-700 hover:underline">
+            <a
+              href={`/register${redirect ? `?redirect=${redirect}` : ''}`}
+              className="font-medium text-indigo-600 hover:text-indigo-700 hover:underline"
+            >
               Registre-se agora
             </a>
           </p>
@@ -161,7 +166,7 @@ export default function Login() {
           </div>
           <section aria-label="Login com redes sociais" className="space-y-3">
             <a
-              href={`${process.env.NEXT_PUBLIC_API_URL}/auth/google?remember_me=true`}
+              href={`${process.env.NEXT_PUBLIC_API_URL}/auth/google?remember_me=true${redirect ? `&redirect=${redirect}` : ''}`}
               className="border-input flex h-9 w-full cursor-pointer items-center justify-center gap-3 rounded-md border bg-white text-sm transition-colors hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 sm:h-10"
             >
               <svg
@@ -192,7 +197,7 @@ export default function Login() {
               Continuar com Google
             </a>
             <a
-              href={`${process.env.NEXT_PUBLIC_API_URL}/auth/github?remember_me=true`}
+              href={`${process.env.NEXT_PUBLIC_API_URL}/auth/github?remember_me=true${redirect ? `&redirect=${redirect}` : ''}`}
               className="border-input flex h-9 w-full cursor-pointer items-center justify-center gap-3 rounded-md border bg-white text-sm transition-colors hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 sm:h-10"
             >
               <svg

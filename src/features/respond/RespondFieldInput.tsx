@@ -4,7 +4,7 @@ import { Label } from '@/src/components/ui/label'
 import { Textarea } from '@/src/components/ui/textarea'
 import { Checkbox } from '@/src/components/ui/checkbox'
 import { RadioGroup, RadioGroupItem } from '@/src/components/ui/radio-group'
-import type { FieldOption } from '@/src/types'
+import type { PublicFieldOption } from '@/src/types'
 
 const underlineInput = 'h-auto rounded-none border-0 border-b border-gray-300 px-0 py-1.5 text-sm focus-visible:ring-0'
 
@@ -12,7 +12,7 @@ const optionLabel = 'flex cursor-pointer items-center gap-2.5 text-sm font-norma
 
 interface RespondFieldInputProps {
   typeName?: string
-  options?: FieldOption[]
+  options?: PublicFieldOption[]
   value?: string
   optionIds?: number[]
   hasError?: boolean
@@ -62,7 +62,7 @@ export function RespondFieldInput({
             <Label key={opt.id} className={optionLabel}>
               <RadioGroupItem
                 value={String(opt.id)}
-                className="shrink-0 border-gray-400 shadow-none data-[state=checked]:border-indigo-500 data-[state=checked]:text-indigo-500"
+                className="shrink-0 cursor-pointer border-gray-400 shadow-none data-[state=checked]:border-indigo-500 data-[state=checked]:text-indigo-500"
               />
               {opt.label}
             </Label>
@@ -81,7 +81,7 @@ export function RespondFieldInput({
                   const next = checked ? [...optionIds, opt.id] : optionIds.filter(id => id !== opt.id)
                   onChange(undefined, next)
                 }}
-                className="shrink-0 border-gray-400 shadow-none data-[state=checked]:border-indigo-500 data-[state=checked]:bg-indigo-500"
+                className="shrink-0 cursor-pointer border-gray-400 shadow-none data-[state=checked]:border-indigo-500 data-[state=checked]:bg-indigo-500"
               />
               {opt.label}
             </Label>

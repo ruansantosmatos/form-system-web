@@ -2,7 +2,7 @@
 import { Form } from '@/src/api/form'
 import { useUser } from '@/src/hooks'
 import { useState, useEffect } from 'react'
-import type { Form as FormType } from '@/src/types'
+import type { Form as FormType, GetAllFormsParams } from '@/src/types'
 import { Input } from '@/src/components/ui/input'
 import { Blocks, Search, X, TriangleAlert } from 'lucide-react'
 import { AccountPopover } from '@/src/features/home/AccountPopover'
@@ -10,28 +10,61 @@ import { NewFormSection } from '@/src/features/home/NewFormSection'
 import { LinearProgress } from '@/src/components/ui/linear-progress'
 import { RecentFormsSection } from '@/src/features/home/RecentFormsSection'
 import { Alert, AlertTitle, AlertDescription } from '@/src/components/ui/alert'
+import { getFormsSortCookie } from '@/src/utils/forms-view-cookies'
 
 export default function Home() {
   const { user } = useUser()
   const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [forms, setForms] = useState<FormType[]>([])
   const [exception, setException] = useState<string | null>(null)
+  const [queryParams, setQueryParams] = useState<GetAllFormsParams>({ status: 'all' })
+  const [meta, setMeta] = useState({ page: 1, total_pages: 1 })
 
   useEffect(() => {
-    getForms()
+    loadInitialForms()
   }, [])
 
-  async function getForms(sort?: 'asc' | 'desc') {
+  async function loadInitialForms() {
+    const sort = await getFormsSortCookie()
+    getForms(sort ? { sort } : undefined)
+  }
+
+  function handleSortChange(sort: 'asc' | 'desc' | undefined) {
+    getForms({ sort })
+  }
+
+  async function getForms(partial?: Partial<GetAllFormsParams>) {
+    const nextParams: GetAllFormsParams = { ...queryParams, ...partial, page: 1 }
+    setQueryParams(nextParams)
     try {
       setIsLoading(true)
-      const response = await Form.getAllForms({ sort })
+      const response = await Form.getAllForms(nextParams)
 
       setForms(response.data)
+      setMeta({ page: response.meta.page, total_pages: response.meta.total_pages })
       setTimeout(() => setIsLoading(false), 1000)
     } catch (err) {
       const exception = (err as Error).message
       setException(exception)
       setIsLoading(false)
+    }
+  }
+
+  async function loadMoreForms() {
+    const nextParams: GetAllFormsParams = { ...queryParams, page: meta.page + 1 }
+    setQueryParams(nextParams)
+    try {
+      setIsLoadingMore(true)
+      const response = await Form.getAllForms(nextParams)
+
+      setForms(current => [...current, ...response.data])
+      setMeta({ page: response.meta.page, total_pages: response.meta.total_pages })
+    } catch (err) {
+      const exception = (err as Error).message
+      setException(exception)
+    } finally {
+      setIsLoadingMore(false)
     }
   }
 
@@ -75,14 +108,18 @@ export default function Home() {
           </AlertDescription>
         </Alert>
       )}
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex flex-1 flex-col overflow-y-auto">
         <NewFormSection onError={setException} onSuccess={getForms} />
         <RecentFormsSection
           forms={forms}
+          onSuccess={getForms}
           isLoading={isLoading}
           onError={setException}
-          onSuccess={getForms}
-          onSortChange={getForms}
+          onFilterChange={getForms}
+          onSortChange={handleSortChange}
+          onLoadMore={loadMoreForms}
+          isLoadingMore={isLoadingMore}
+          hasNextPage={meta.page < meta.total_pages}
         />
       </main>
     </>

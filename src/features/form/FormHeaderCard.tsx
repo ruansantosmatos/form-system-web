@@ -1,7 +1,7 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Form } from '@/src/api/form'
-import { useAutoSave } from '@/src/hooks'
+import { useAutoSave, useFormTitle } from '@/src/hooks'
 import { MoreVertical, ArrowUpDown, Spline, CirclePlus, Rows2 } from 'lucide-react'
 import { AutoResizeTextarea } from '@/src/components'
 import {
@@ -34,10 +34,16 @@ export function FormHeaderCard({
 }: FormHeaderCardProps) {
   const [values, setValues] = useState({ title, description })
   const { saveStatus, scheduleUpdate } = useAutoSave<typeof values>({ onError })
+  const { setTitle } = useFormTitle()
+
+  useEffect(() => {
+    setTitle(title)
+  }, [title])
 
   function handleChange(field: 'title' | 'description', value: string) {
     const next = { ...values, [field]: value }
     setValues(next)
+    if (field === 'title') setTitle(value)
     scheduleUpdate(next => Form.updateForm(formId, next), next)
   }
 

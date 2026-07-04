@@ -7,6 +7,8 @@ import { Publication } from '@/src/api/publication'
 import { Button } from '@/src/components/ui/button'
 import { useParams, usePathname } from 'next/navigation'
 import { PublishSuccessDialog } from '@/src/features/form/PublishSuccessDialog'
+import { useFormTitle } from '@/src/hooks'
+import { FormTitleProvider } from '@/src/providers'
 import { Star, Eye, NotepadText, Loader2, SlidersHorizontal } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
 
@@ -14,14 +16,23 @@ type Tab = { label: string; segment: string }
 
 const TABS: Tab[] = [
   { label: 'Formulário', segment: '' },
-  { label: 'Dashboard', segment: 'dashboard' },
+  { label: 'Respostas', segment: 'dashboard' },
   { label: 'Configurações', segment: 'config' },
 ]
 
 export default function FormLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <FormTitleProvider>
+      <FormLayoutContent>{children}</FormLayoutContent>
+    </FormTitleProvider>
+  )
+}
+
+function FormLayoutContent({ children }: { children: React.ReactNode }) {
   const { id } = useParams<{ id: string }>()
   const formId = Number(id)
   const pathname = usePathname()
+  const { title, setTitle } = useFormTitle()
   const [favorite, setFavorite] = useState<boolean>(false)
   const [published, setPublished] = useState<boolean>(false)
   const [publishing, setPublishing] = useState<boolean>(false)
@@ -37,7 +48,9 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
       const form = await Form.getFormById(Number(id))
       const publication = await Publication.getPublicationByFormId(Number(id))
 
+      setTitle(form.title)
       setFavorite(form.is_favorite ?? false)
+
       setPublished(publication !== null)
       if (publication) setPublicationHash(publication.hash)
     } catch {
@@ -65,6 +78,7 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
       setPublishing(true)
       const publication = await Publication.createPublication(formId)
       setPublicationHash(publication.hash)
+
       setPublishDialogOpen(true)
       await fetchFormData()
     } catch {
@@ -90,7 +104,7 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
           <Link href="/home">
             <NotepadText className="size-6 shrink-0 cursor-pointer text-indigo-600 sm:size-8" />
           </Link>
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">Teste de UX e UI</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">{title || 'Formulário sem título'}</span>
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <div className="hidden items-center gap-2.5 sm:flex">
               <Tooltip>
@@ -159,7 +173,11 @@ export default function FormLayout({ children }: { children: React.ReactNode }) 
       </header>
       <main className="flex-1 overflow-x-hidden overflow-y-auto">{children}</main>
       {publicationHash && (
-        <PublishSuccessDialog hash={publicationHash} open={publishDialogOpen} onOpenChange={setPublishDialogOpen} />
+        <PublishSuccessDialog 
+          hash={publicationHash} 
+          open={publishDialogOpen} 
+          onOpenChange={setPublishDialogOpen} 
+        />
       )}
     </div>
   )

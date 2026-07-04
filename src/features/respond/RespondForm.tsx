@@ -14,7 +14,7 @@ import type {
   PublicSection,
   PublicFormInfo,
   PublicationConfigStatus,
-  GetSubmissionResponse,
+  SubmissionDetailResult,
 } from '@/src/types'
 
 type AnswerMap = Record<number, AnswerEntry>
@@ -85,7 +85,7 @@ export function RespondForm({ hash, formId, form, sections, fields, configStatus
     setEditingSubmissionId(null)
   }
 
-  function buildAnswerMap(submission: GetSubmissionResponse): AnswerMap {
+  function buildAnswerMap(submission: SubmissionDetailResult): AnswerMap {
     return Object.fromEntries(
       submission.answers.map(a => [
         a.field_id,

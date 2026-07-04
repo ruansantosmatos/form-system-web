@@ -266,9 +266,9 @@ export function FormPageContent({
   }
 
   return (
-    <div className="min-h-screen bg-gray-100/70 px-4 pt-8 pb-24">
+    <div className="min-h-screen bg-gray-100/70 pb-24">
       {exception && (
-        <Alert variant="destructive" className="rounded-none py-3.5">
+        <Alert variant="destructive" className="mb-4 rounded-none py-3.5">
           <TriangleAlert className="size-5" />
           <AlertTitle>Oops! Tivemos um problema</AlertTitle>
           <AlertDescription>
@@ -284,7 +284,7 @@ export function FormPageContent({
           </AlertDescription>
         </Alert>
       )}
-      <div className="mx-auto max-w-2xl space-y-4">
+      <div className="mx-auto max-w-2xl space-y-4 px-4 pt-5">
         <FormHeaderCard
           title={title}
           formId={formId}

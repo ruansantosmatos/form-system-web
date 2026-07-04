@@ -2,15 +2,15 @@
 import { Form } from '@/src/api/form'
 import { useUser } from '@/src/hooks'
 import { useState, useEffect } from 'react'
-import type { Form as FormType, GetAllFormsParams } from '@/src/types'
-import { Input } from '@/src/components/ui/input'
-import { Blocks, Search, X, TriangleAlert } from 'lucide-react'
+import { Blocks, X, TriangleAlert } from 'lucide-react'
+import { FormSearchBar } from '@/src/features/home/FormSearchBar'
 import { AccountPopover } from '@/src/features/home/AccountPopover'
 import { NewFormSection } from '@/src/features/home/NewFormSection'
+import { getFormsSortCookie } from '@/src/utils/forms-view-cookies'
 import { LinearProgress } from '@/src/components/ui/linear-progress'
+import type { Form as FormType, GetAllFormsParams } from '@/src/types'
 import { RecentFormsSection } from '@/src/features/home/RecentFormsSection'
 import { Alert, AlertTitle, AlertDescription } from '@/src/components/ui/alert'
-import { getFormsSortCookie } from '@/src/utils/forms-view-cookies'
 
 export default function Home() {
   const { user } = useUser()
@@ -43,7 +43,7 @@ export default function Home() {
 
       setForms(response.data)
       setMeta({ page: response.meta.page, total_pages: response.meta.total_pages })
-      setTimeout(() => setIsLoading(false), 1000)
+      setTimeout(() => setIsLoading(false), 500)
     } catch (err) {
       const exception = (err as Error).message
       setException(exception)
@@ -78,13 +78,7 @@ export default function Home() {
           </div>
         </div>
         <div className="mx-3 flex max-w-xs flex-1 sm:mx-6 sm:max-w-lg lg:mx-8">
-          <div className="relative w-full">
-            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-            <Input
-              className="h-9 rounded-full border-0 bg-[#f0f4f9] pl-9 focus-visible:ring-1 sm:h-10"
-              placeholder="Pesquisa"
-            />
-          </div>
+          <FormSearchBar />
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           <AccountPopover user={user} />
@@ -116,9 +110,9 @@ export default function Home() {
           isLoading={isLoading}
           onError={setException}
           onFilterChange={getForms}
-          onSortChange={handleSortChange}
           onLoadMore={loadMoreForms}
           isLoadingMore={isLoadingMore}
+          onSortChange={handleSortChange}
           hasNextPage={meta.page < meta.total_pages}
         />
       </main>

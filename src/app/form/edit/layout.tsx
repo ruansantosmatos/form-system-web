@@ -173,11 +173,7 @@ function FormLayoutContent({ children }: { children: React.ReactNode }) {
       </header>
       <main className="flex-1 overflow-x-hidden overflow-y-auto">{children}</main>
       {publicationHash && (
-        <PublishSuccessDialog 
-          hash={publicationHash} 
-          open={publishDialogOpen} 
-          onOpenChange={setPublishDialogOpen} 
-        />
+        <PublishSuccessDialog hash={publicationHash} open={publishDialogOpen} onOpenChange={setPublishDialogOpen} />
       )}
     </div>
   )

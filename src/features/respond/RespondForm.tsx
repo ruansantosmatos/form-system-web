@@ -5,6 +5,7 @@ import { Submission } from '@/src/api/submission'
 import { Button } from '@/src/components/ui/button'
 import { Loader2, TriangleAlert } from 'lucide-react'
 import { AuthRequiredCard } from './AuthRequiredCard'
+import { SensitiveDataNotice } from '@/src/components'
 import { RespondQuestionCard } from './RespondQuestionCard'
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { SectionHeader } from '@/src/features/preview/SectionHeader'
@@ -228,6 +229,7 @@ export function RespondForm({ hash, formId, form, sections, fields, configStatus
             Limpar formulário
           </button>
         </div>
+        <SensitiveDataNotice />
       </div>
     </main>
   )

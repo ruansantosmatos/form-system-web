@@ -63,19 +63,13 @@ export function AccountPopover({ user, onManageAccount }: AccountPopoverProps) {
           </button>
         </div>
         <div className="text-muted-foreground flex items-center justify-center gap-1 pb-3 text-[11px]">
-          <button
-            type="button"
-            className="cursor-pointer transition-colors hover:text-indigo-600 hover:underline dark:hover:text-indigo-400"
-          >
+          <a href="/privacy" className="transition-colors hover:text-indigo-600 hover:underline dark:hover:text-indigo-400">
             Política de Privacidade
-          </button>
+          </a>
           <span>·</span>
-          <button
-            type="button"
-            className="cursor-pointer transition-colors hover:text-indigo-600 hover:underline dark:hover:text-indigo-400"
-          >
+          <a href="/terms" className="transition-colors hover:text-indigo-600 hover:underline dark:hover:text-indigo-400">
             Termos de Serviço
-          </button>
+          </a>
         </div>
       </PopoverContent>
     </Popover>

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-br" className={cn('font-sans', geist.variable)}>
-      <body className="flex h-screen w-screen flex-col bg-white">{children}</body>
+      <body className="flex h-screen w-full flex-col bg-white">{children}</body>
     </html>
   )
 }

@@ -110,7 +110,7 @@ export default function Login() {
                 </p>
               ) : (
                 <div className="flex justify-end">
-                  <a href="/forgot-password" className="text-sm text-indigo-600 hover:text-indigo-700 hover:underline">
+                  <a href="/forgot" className="text-sm text-indigo-600 hover:text-indigo-700 hover:underline">
                     Esqueceu sua senha?
                   </a>
                 </div>

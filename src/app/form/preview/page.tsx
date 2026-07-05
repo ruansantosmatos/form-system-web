@@ -8,6 +8,7 @@ import { Section } from '@/src/api/section'
 import { Publication } from '@/src/api/publication'
 import { Button } from '@/src/components/ui/button'
 import { ArrowLeft, Globe, TriangleAlert } from 'lucide-react'
+import { SensitiveDataNotice } from '@/src/components'
 import { QuestionCard } from '@/src/features/preview/QuestionCard'
 import { SectionHeader } from '@/src/features/preview/SectionHeader'
 import type { FormField, FieldOption, SectionField } from '@/src/types'
@@ -118,6 +119,7 @@ export default async function FormPreviewPage({ searchParams }: Props) {
               Limpar formulário
             </button>
           </div>
+          <SensitiveDataNotice />
         </div>
       </div>
     </div>

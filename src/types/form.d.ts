@@ -27,6 +27,8 @@ export type GetAllFormsParams = {
   page?: number
   limit?: number
   sort?: 'asc' | 'desc'
+  search?: string
+  status: 'all' | 'published' | 'unpublished' | 'favorite'
 }
 
 export type GetAllFormsResponse = {

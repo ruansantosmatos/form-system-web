@@ -3,7 +3,7 @@ import { httpClient } from '../http-client'
 import { handleApiError } from '@/src/utils'
 import type { ApiCustomOptions, GetAllFormsParams, GetAllFormsResponse } from '@/src/types'
 
-export async function getAllForms(params: GetAllFormsParams = {}): Promise<GetAllFormsResponse> {
+export async function getAllForms(params: GetAllFormsParams = { status: 'all' }): Promise<GetAllFormsResponse> {
   try {
     const filteredParams = Object.entries(params).filter(([_, value]) => value !== undefined)
     const mappedParams = filteredParams.map(([key, value]) => [key, String(value)])

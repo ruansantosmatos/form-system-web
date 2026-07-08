@@ -1,6 +1,6 @@
 'use client'
 import { CSS } from '@dnd-kit/utilities'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { GripVertical } from 'lucide-react'
 import { Button } from '@/src/components/ui/button'
 import type { SectionWithFields } from '@/src/types'
@@ -64,15 +64,17 @@ function SortableItem({ section, index, total }: SortableItemProps) {
 export function ReorderSectionsDialog({ open, sections, onOpenChange, onSave }: ReorderSectionsDialogProps) {
   const [saving, setSaving] = useState(false)
   const [localSections, setLocalSections] = useState<SectionWithFields[]>(sections)
+  const [prevOpen, setPrevOpen] = useState(open)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
   )
 
-  useEffect(() => {
+  if (open !== prevOpen) {
+    setPrevOpen(open)
     if (open) setLocalSections(sections)
-  }, [open])
+  }
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
@@ -103,27 +105,34 @@ export function ReorderSectionsDialog({ open, sections, onOpenChange, onSave }: 
         <DialogHeader>
           <DialogTitle>Reorganizar seções</DialogTitle>
         </DialogHeader>
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          modifiers={[restrictToVerticalAxis, restrictToWindowEdges]}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext items={localSections.map(s => s.id)} strategy={verticalListSortingStrategy}>
-            <div className="max-h-[55dvh] space-y-2 overflow-y-auto py-1 pr-1">
-              {localSections.map((section, index) => (
-                <SortableItem key={section.id} section={section} index={index} total={localSections.length} />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
+        {localSections.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-1 rounded-md border border-dashed py-10 text-center">
+            <p className="text-sm font-medium">Nenhuma seção para organizar</p>
+            <p className="text-muted-foreground text-xs">Crie ao menos duas seções para poder reordená-las.</p>
+          </div>
+        ) : (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            modifiers={[restrictToVerticalAxis, restrictToWindowEdges]}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext items={localSections.map(s => s.id)} strategy={verticalListSortingStrategy}>
+              <div className="max-h-[55dvh] space-y-2 overflow-y-auto py-1 pr-1">
+                {localSections.map((section, index) => (
+                  <SortableItem key={section.id} section={section} index={index} total={localSections.length} />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
+        )}
         <DialogFooter>
           <Button type="button" variant="ghost" className="cursor-pointer" onClick={() => handleOpenChange(false)}>
             Cancelar
           </Button>
           <Button
             type="button"
-            disabled={saving}
+            disabled={saving || localSections.length === 0}
             onClick={handleSave}
             className="cursor-pointer bg-indigo-600 text-white hover:bg-indigo-700"
           >

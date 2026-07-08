@@ -2,51 +2,107 @@
 import Link from 'next/link'
 import { Form } from '@/src/api/form'
 import { FormDialog } from './FormDialog'
-import type { Form as FormType } from '@/src/types'
-import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { FormThumbnail } from '@/src/components'
 import { Button } from '@/src/components/ui/button'
+import type { Form as FormType, GetAllFormsParams } from '@/src/types'
+import { Toggle } from '@/src/components/ui/toggle'
 import { FormActionsMenu } from './FormActionsMenu'
 import { DeleteFormDialog } from './DeleteFormDialog'
-import { Toggle } from '@/src/components/ui/toggle'
 import { Skeleton } from '@/src/components/ui/skeleton'
+import { useState, useEffect, useTransition } from 'react'
 import { Card, CardContent } from '@/src/components/ui/card'
 import { type CreateFormValues } from '@/src/schemas/create-form.schema'
 import { List, ChevronDown, ArrowDownAZ, FileX2, FileIcon } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
 import {
   DropdownMenu,
-  DropdownMenuItem,
   DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/src/components/ui/dropdown-menu'
+import {
+  getFormsSortCookie,
+  getFormsViewCookie,
+  setFormsSortCookie,
+  setFormsViewCookie,
+} from '@/src/utils/forms-view-cookies'
+
+type FormsFilter = GetAllFormsParams['status']
+
+const FILTER_LABELS: Record<FormsFilter, string> = {
+  all: 'Todos',
+  favorite: 'Favoritos',
+  published: 'Publicados',
+  unpublished: 'Não publicados',
+}
 
 interface RecentFormsSectionProps {
   forms: FormType[]
   isLoading?: boolean
+  isLoadingMore?: boolean
+  hasNextPage?: boolean
+  onLoadMore?: () => void
   onSuccess: () => void
   onError: (message: string) => void
   onSortChange: (sort: 'asc' | 'desc' | undefined) => void
+  onFilterChange: (params: Pick<GetAllFormsParams, 'status'>) => void
 }
 
-export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSortChange }: RecentFormsSectionProps) {
+export function RecentFormsSection({
+  forms,
+  isLoading,
+  isLoadingMore,
+  hasNextPage,
+  onLoadMore,
+  onSuccess,
+  onError,
+  onSortChange,
+  onFilterChange,
+}: RecentFormsSectionProps) {
   const router = useRouter()
   const [editKey, setEditKey] = useState(0)
   const [isListView, setIsListView] = useState(false)
   const [isSortedAZ, setIsSortedAZ] = useState(false)
+  const [filter, setFilter] = useState<FormsFilter>('all')
   const [isUpdating, startUpdateTransition] = useTransition()
   const [formToEdit, setFormToEdit] = useState<FormType | null>(null)
   const [formToDelete, setFormToDelete] = useState<FormType | null>(null)
+
+  useEffect(() => {
+    async function loadPreferences() {
+      const [view, sort] = await Promise.all([getFormsViewCookie(), getFormsSortCookie()])
+      setIsListView(view === 'list')
+      setIsSortedAZ(sort === 'desc')
+    }
+    loadPreferences()
+  }, [])
+
+  function handleFormClick(form: FormType) {
+    router.push(`/form/edit/${form.id}`)
+  }
 
   function formatLastOpened(dateStr: string | null, fallback: string): string {
     const date = new Date(dateStr ?? fallback)
     return `Aberto ${date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })}`
   }
 
+  function handleViewToggle(pressed: boolean) {
+    setIsListView(pressed)
+    setFormsViewCookie(pressed ? 'list' : 'grid')
+  }
+
   function handleSortToggle(pressed: boolean) {
     setIsSortedAZ(pressed)
+    void setFormsSortCookie(pressed ? 'desc' : null)
     onSortChange(pressed ? 'desc' : undefined)
+  }
+
+  function handleFilterChange(value: string) {
+    const nextFilter = value as FormsFilter
+    setFilter(nextFilter)
+    onFilterChange({ status: nextFilter })
   }
 
   function handleEditClick(form: FormType, event: React.MouseEvent) {
@@ -58,10 +114,6 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
   function handleDeleteClick(form: FormType, event: React.MouseEvent) {
     event.stopPropagation()
     setFormToDelete(form)
-  }
-
-  function handleFormClick(form: FormType) {
-    router.push(`/form/edit/${form.id}`)
   }
 
   function onEditSubmit(data: CreateFormValues) {
@@ -94,7 +146,7 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
 
   return (
     <>
-      <section className="px-4 py-5 sm:px-10 sm:py-7 lg:px-20">
+      <section className="flex flex-1 flex-col px-4 py-5 sm:px-10 sm:py-7 lg:px-20">
         <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-base font-semibold">Formulários recentes</h2>
           <div className="flex items-center justify-between gap-2 sm:justify-end">
@@ -104,14 +156,25 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
                   variant="ghost"
                   className="text-muted-foreground h-9 cursor-pointer gap-1 px-2 text-xs sm:px-3 sm:text-sm"
                 >
-                  Todos
+                  {FILTER_LABELS[filter]}
                   <ChevronDown className="size-3.5 shrink-0" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" onCloseAutoFocus={e => e.preventDefault()}>
-                <DropdownMenuItem className="cursor-pointer">Favoritos</DropdownMenuItem>
-                <DropdownMenuItem className="cursor-pointer">Publicados</DropdownMenuItem>
-                <DropdownMenuItem className="cursor-pointer">Não publicados</DropdownMenuItem>
+                <DropdownMenuRadioGroup value={filter} onValueChange={handleFilterChange}>
+                  <DropdownMenuRadioItem className="cursor-pointer" value="all">
+                    {FILTER_LABELS.all}
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem className="cursor-pointer" value="favorite">
+                    {FILTER_LABELS.favorite}
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem className="cursor-pointer" value="published">
+                    {FILTER_LABELS.published}
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem className="cursor-pointer" value="unpublished">
+                    {FILTER_LABELS.unpublished}
+                  </DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
               </DropdownMenuContent>
             </DropdownMenu>
             <div className="flex items-center gap-1">
@@ -121,7 +184,7 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
                     size="default"
                     variant="indigo"
                     pressed={isListView}
-                    onPressedChange={setIsListView}
+                    onPressedChange={handleViewToggle}
                     aria-label="Visualização em lista"
                     className="text-muted-foreground size-8 cursor-pointer"
                   >
@@ -150,9 +213,11 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
         </div>
         <div
           className={
-            isListView
-              ? 'flex flex-col divide-y'
-              : 'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
+            !isLoading && forms.length === 0
+              ? 'flex flex-col items-center justify-center text-center'
+              : isListView
+                ? 'flex flex-col divide-y'
+                : 'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
           }
         >
           {isLoading ? (
@@ -175,10 +240,10 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
               ),
             )
           ) : forms.length === 0 ? (
-            <div className={'flex flex-col items-center justify-center py-16 text-center'}>
+            <>
               <FileX2 className="text-muted-foreground/30 mb-4 size-12" />
               <p className="text-foreground text-sm font-medium">Nenhum formulário encontrado</p>
-            </div>
+            </>
           ) : (
             forms.map(form =>
               isListView ? (
@@ -191,7 +256,7 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
                     <FileIcon className="size-4 text-indigo-600" />
                   </div>
                   <Link
-                    href={`/form/${form.id}`}
+                    href={`/form/edit/${form.id}`}
                     onClick={e => e.stopPropagation()}
                     className="flex-1 truncate text-sm font-medium"
                   >
@@ -246,6 +311,18 @@ export function RecentFormsSection({ forms, isLoading, onSuccess, onError, onSor
             )
           )}
         </div>
+        {!isLoading && hasNextPage && (
+          <div className="mt-6 flex justify-center">
+            <Button
+              variant="link"
+              onClick={onLoadMore}
+              disabled={isLoadingMore}
+              className="hover:underline-indigo-500 disabled:text-muted-foreground cursor-pointer text-indigo-500 disabled:cursor-not-allowed"
+            >
+              {isLoadingMore ? 'Buscando...' : 'Ver mais'}
+            </Button>
+          </div>
+        )}
       </section>
       <FormDialog
         key={editKey}

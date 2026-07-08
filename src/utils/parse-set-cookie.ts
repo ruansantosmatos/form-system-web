@@ -14,9 +14,18 @@ export function parseSetCookie(header: string): ParsedCookie {
   const [nameValue, ...attrs] = header.split(';').map(p => p.trim())
   const eqIdx = nameValue.indexOf('=')
 
+  const rawValue = nameValue.slice(eqIdx + 1)
+
+  let value = rawValue
+  try {
+    value = decodeURIComponent(rawValue)
+  } catch {
+    value = rawValue
+  }
+
   const cookie: ParsedCookie = {
     name: nameValue.slice(0, eqIdx),
-    value: nameValue.slice(eqIdx + 1),
+    value,
   }
 
   for (const attr of attrs) {

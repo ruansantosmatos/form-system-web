@@ -6,28 +6,52 @@ export type GetMySubmissionResponse = {
 
 export type SubmissionAnswerOption = {
   option_id: number
-  option: {
-    label: string
-    value: string
-  }
+  label: string
+  value: string
 }
 
 export type SubmissionAnswer = {
   id: number
-  submission_id: number
   field_id: number
+  field_label: string
   value: string | null
-  field: {
-    id: number
-    label: string
-  }
   options: SubmissionAnswerOption[]
 }
 
-export type GetSubmissionResponse = {
+export type SubmissionDetailResult = {
   id: number
   form_id: number
   respondent_id: number | null
   submitted_at: Date
   answers: SubmissionAnswer[]
+}
+
+export type SubmissionRespondent = {
+  id: number
+  name: string
+  email: string
+}
+
+export type SubmissionListItem = {
+  id: number
+  form_id: number
+  submitted_at: Date
+  answer_count: number
+  respondent: SubmissionRespondent | null
+}
+
+export type GetAllSubmissionsParams = {
+  page?: number
+  limit?: number
+  sort?: 'asc' | 'desc'
+}
+
+export type SubmissionListResult = {
+  data: SubmissionListItem[]
+  meta: {
+    total: number
+    page: number
+    limit: number
+    total_pages: number
+  }
 }

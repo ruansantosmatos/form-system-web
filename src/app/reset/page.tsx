@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Auth } from '@/src/api/auth'
 import { useForm } from 'react-hook-form'
 import { Input } from '@/src/components/ui/input'
@@ -11,6 +11,14 @@ import { Eye, EyeOff, ClipboardList, CheckCircle2, ShieldAlert } from 'lucide-re
 import { resetPasswordSchema, type ResetPasswordFormData } from '@/src/schemas/reset-password.schema'
 
 export default function ResetPassword() {
+  return (
+    <Suspense>
+      <ResetPasswordForm />
+    </Suspense>
+  )
+}
+
+function ResetPasswordForm() {
   const route = useRouter()
   const searchParams = useSearchParams()
   const token = searchParams.get('token')

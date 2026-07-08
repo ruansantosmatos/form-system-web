@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Auth } from '@/src/api/auth'
 import { useForm } from 'react-hook-form'
 import { Input } from '@/src/components/ui/input'
@@ -11,6 +11,14 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { registerSchema, type RegisterFormData } from '@/src/schemas/register.schema'
 
 export default function Register() {
+  return (
+    <Suspense>
+      <RegisterForm />
+    </Suspense>
+  )
+}
+
+function RegisterForm() {
   const route = useRouter()
   const searchParams = useSearchParams()
   const [showPassword, setShowPassword] = useState(false)

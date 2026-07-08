@@ -4,10 +4,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { parseSetCookie } from './utils/parse-set-cookie'
 
 // Rotas que usuários autenticados não devem acessar (redirecionam para /home)
-const GUEST_ONLY_ROUTES = ['/login', '/register']
+const GUEST_ONLY_ROUTES = ['/login', '/register', '/forgot', '/reset']
 
 // Rotas acessíveis por todos (autenticados ou não)
-const OPEN_ROUTES = ['/form/respond']
+const OPEN_ROUTES = ['/form/respond', '/terms', '/privacy']
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl

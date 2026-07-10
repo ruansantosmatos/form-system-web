@@ -1,14 +1,20 @@
 'use client'
 import { useState } from 'react'
+import { Submission } from '@/src/api/submission'
 import { Button } from '@/src/components/ui/button'
 import { Skeleton } from '@/src/components/ui/skeleton'
-import { Submission } from '@/src/api/submission'
+import { SubmissionDetailDialog } from './SubmissionDetailDialog'
+import { SubmissionExportDialog } from './SubmissionExportDialog'
 import { Avatar, AvatarFallback } from '@/src/components/ui/avatar'
 import type { SubmissionListResult, SubmissionRespondent } from '@/src/types'
-import { SubmissionDetailDialog } from './SubmissionDetailDialog'
-import { Users, User, ChevronLeft, ChevronRight, ChevronRightIcon, TriangleAlert } from 'lucide-react'
+import { Users, User, ChevronLeft, ChevronRight, ChevronRightIcon, TriangleAlert, Download, Loader2 } from 'lucide-react'
 
 const PAGE_LIMIT = 10
+
+const EXPORT_FEEDBACK_MESSAGES = {
+  success: 'Exportação concluída com sucesso. Verifique seu endereço de e-mail para baixar o arquivo.',
+  error: 'Não foi possível concluir a exportação no momento. Tente novamente em alguns instantes.',
+} as const
 
 interface SubmissionsDashboardProps {
   formId: number
@@ -18,10 +24,12 @@ interface SubmissionsDashboardProps {
 type SelectedSubmission = { id: number; respondent: SubmissionRespondent | null }
 
 export function SubmissionsDashboard({ formId, initialResult }: SubmissionsDashboardProps) {
-  const [result, setResult] = useState<SubmissionListResult>(initialResult)
   const [loading, setLoading] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<SelectedSubmission | null>(null)
+  const [result, setResult] = useState<SubmissionListResult>(initialResult)
+  const [exportResult, setExportResult] = useState<{ status: 'success' | 'error'; message: string } | null>(null)
 
   const { data, meta } = result
 
@@ -33,6 +41,22 @@ export function SubmissionsDashboard({ formId, initialResult }: SubmissionsDashb
       hour: '2-digit',
       minute: '2-digit',
     })
+  }
+
+  async function handleExport() {
+    try {
+      setExporting(true)
+      const response = await Submission.exportSubmissions(formId)
+
+      response.success ?
+      setExportResult({ status: 'success', message: EXPORT_FEEDBACK_MESSAGES.success })
+      :
+      setExportResult({ status: 'error', message: EXPORT_FEEDBACK_MESSAGES.error })
+    } catch (e) {
+      setExportResult({ status: 'error', message: (e as Error).message || EXPORT_FEEDBACK_MESSAGES.error })
+    } finally {
+      setExporting(false)
+    }
   }
 
   function getInitials(name: string): string {
@@ -69,12 +93,23 @@ export function SubmissionsDashboard({ formId, initialResult }: SubmissionsDashb
           </div>
         )}
         <div className="overflow-hidden rounded-lg bg-white shadow-sm">
-          <div className="flex items-center gap-2.5 border-b border-gray-100 px-6 py-4">
-            <Users className="size-4 text-indigo-600" />
-            <h2 className="text-sm font-semibold">Respondentes</h2>
-            <span className="text-muted-foreground ml-auto text-sm">
-              {meta.total} {meta.total === 1 ? 'resposta' : 'respostas'}
-            </span>
+          <div className="flex items-center justify-between gap-2 border-b border-gray-100 px-4 py-4 sm:gap-2.5 sm:px-8 sm:py-5">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Users className="size-4 shrink-0 text-indigo-600" />
+              <h2 className="text-muted-foreground truncate text-sm">
+                {meta.total} {meta.total === 1 ? 'resposta' : 'respostas'}
+              </h2>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={meta.total === 0 || exporting}
+              onClick={handleExport}
+              className="shrink-0 cursor-pointer border-indigo-600 text-indigo-600 hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-60"
+            >
+              {exporting ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
+              {exporting ? 'Exportando…' : 'Exportar'}
+            </Button>
           </div>
           {loading ? (
             <div className="divide-y divide-gray-100 px-6">
@@ -164,6 +199,12 @@ export function SubmissionsDashboard({ formId, initialResult }: SubmissionsDashb
         submissionId={selected?.id ?? null}
         respondent={selected?.respondent ?? null}
         onOpenChange={open => !open && setSelected(null)}
+      />
+      <SubmissionExportDialog
+        open={exportResult !== null}
+        status={exportResult?.status ?? 'success'}
+        message={exportResult?.message ?? ''}
+        onOpenChange={open => !open && setExportResult(null)}
       />
     </div>
   )

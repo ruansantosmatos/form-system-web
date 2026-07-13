@@ -41,14 +41,6 @@ export function AccountPopover({ user, onManageAccount }: AccountPopoverProps) {
             <AvatarFallback className="bg-indigo-600 text-2xl font-semibold text-white">{fallback}</AvatarFallback>
           </Avatar>
           <p className="text-lg font-medium">{user ? `Olá, ${user.name}!` : 'Olá!'}</p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="cursor-pointer rounded-full border-indigo-200 px-5 text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800 dark:border-indigo-800 dark:text-indigo-300 dark:hover:bg-indigo-950/40"
-            onClick={onManageAccount}
-          >
-            Gerenciar sua Conta
-          </Button>
         </div>
         <div className="border-t" />
         <div className="p-3">

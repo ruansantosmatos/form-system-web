@@ -4,6 +4,7 @@ import { getSubmission } from './getSubmission'
 import { getAllSubmissions } from './getAllSubmissions'
 import { getUserSubmission } from './getUserSubmission'
 import { updateSubmission } from './updateSubmission'
+import { exportSubmissions } from './exportSubmissions'
 
 export const Submission = {
   submitForm,
@@ -12,4 +13,5 @@ export const Submission = {
   getAllSubmissions,
   getUserSubmission,
   updateSubmission,
+  exportSubmissions,
 }

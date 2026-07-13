@@ -55,3 +55,8 @@ export type SubmissionListResult = {
     total_pages: number
   }
 }
+
+export interface SubmissionExportResult {
+  success: boolean
+  message: string
+}

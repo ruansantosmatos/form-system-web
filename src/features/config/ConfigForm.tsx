@@ -166,7 +166,6 @@ export function ConfigForm({ formId, initialConfig }: ConfigFormProps) {
             <div className="flex items-center gap-2">
               {config.max_responses !== null && (
                 <Input
-                  min={1}
                   type="number"
                   value={config.max_responses}
                   onChange={e => update('max_responses', e.target.value ? Number(e.target.value) : null)}

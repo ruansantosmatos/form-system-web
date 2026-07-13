@@ -22,15 +22,11 @@ export default function ForgotPassword() {
   })
 
   async function onSubmit(data: ForgotPasswordFormData) {
-    try {
-      const email = data.email.trim()
-      setServerError(null)
-      await Auth.forgotPassword({ email })
-      setSentTo(email)
-    } catch (error) {
-      const exception = (error as Error).message
-      setServerError(exception)
-    }
+    const email = data.email.trim()
+    setServerError(null)
+
+    const result = await Auth.forgotPassword({ email })
+    result.success ? setSentTo(email) : setServerError(result.message)
   }
 
   return (

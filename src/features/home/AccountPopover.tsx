@@ -3,16 +3,14 @@ import { useState } from 'react'
 import { useSignOut } from '@/src/hooks'
 import { LogOut, X } from 'lucide-react'
 import type { SessionUser } from '@/src/types'
-import { Button } from '@/src/components/ui/button'
 import { Avatar, AvatarFallback } from '@/src/components/ui/avatar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/src/components/ui/popover'
 
 interface AccountPopoverProps {
   user: SessionUser | null
-  onManageAccount?: () => void
 }
 
-export function AccountPopover({ user, onManageAccount }: AccountPopoverProps) {
+export function AccountPopover({ user }: AccountPopoverProps) {
   const [open, setOpen] = useState(false)
   const { signOut, isLoading } = useSignOut()
   const fallback = user?.name?.[0]?.toUpperCase() ?? '?'

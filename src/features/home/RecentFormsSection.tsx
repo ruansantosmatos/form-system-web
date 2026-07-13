@@ -5,13 +5,13 @@ import { FormDialog } from './FormDialog'
 import { useRouter } from 'next/navigation'
 import { FormThumbnail } from '@/src/components'
 import { Button } from '@/src/components/ui/button'
-import type { Form as FormType, GetAllFormsParams } from '@/src/types'
 import { Toggle } from '@/src/components/ui/toggle'
 import { FormActionsMenu } from './FormActionsMenu'
 import { DeleteFormDialog } from './DeleteFormDialog'
 import { Skeleton } from '@/src/components/ui/skeleton'
 import { useState, useEffect, useTransition } from 'react'
 import { Card, CardContent } from '@/src/components/ui/card'
+import type { Form as FormType, GetAllFormsParams } from '@/src/types'
 import { type CreateFormValues } from '@/src/schemas/create-form.schema'
 import { List, ChevronDown, ArrowDownAZ, FileX2, FileIcon } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
@@ -71,11 +71,6 @@ export function RecentFormsSection({
   const [formToDelete, setFormToDelete] = useState<FormType | null>(null)
 
   useEffect(() => {
-    async function loadPreferences() {
-      const [view, sort] = await Promise.all([getFormsViewCookie(), getFormsSortCookie()])
-      setIsListView(view === 'list')
-      setIsSortedAZ(sort === 'desc')
-    }
     loadPreferences()
   }, [])
 
@@ -86,6 +81,12 @@ export function RecentFormsSection({
   function formatLastOpened(dateStr: string | null, fallback: string): string {
     const date = new Date(dateStr ?? fallback)
     return `Aberto ${date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })}`
+  }
+
+  async function loadPreferences() {
+    const [view, sort] = await Promise.all([getFormsViewCookie(), getFormsSortCookie()])
+    setIsListView(view === 'list')
+    setIsSortedAZ(sort === 'desc')
   }
 
   function handleViewToggle(pressed: boolean) {
@@ -116,32 +117,34 @@ export function RecentFormsSection({
     setFormToDelete(form)
   }
 
+  function handleEditSuccess() {
+    setFormToEdit(null)
+    onSuccess()
+  }
+
   function onEditSubmit(data: CreateFormValues) {
     if (!formToEdit) return
-    startUpdateTransition(async () => {
-      try {
-        await Form.updateForm(formToEdit.id, data)
-        setFormToEdit(null)
-        onSuccess()
-      } catch (error) {
-        const exception = (error as Error).message
-        onError(exception)
-      }
-    })
+    startUpdateTransition(() => { updateForm(formToEdit.id, data) })
+  }
+
+  async function updateForm(id: number, data: CreateFormValues) {
+    const result = await Form.updateForm(id, data)
+    result.success ? handleEditSuccess() : onError(result.message)
+  }
+
+  function handleDeleteSuccess() {
+    setFormToDelete(null)
+    onSuccess()
   }
 
   function onDeleteConfirm() {
     if (!formToDelete) return
-    startUpdateTransition(async () => {
-      try {
-        await Form.deleteForm(formToDelete.id)
-        setFormToDelete(null)
-        onSuccess()
-      } catch (error) {
-        const exception = (error as Error).message
-        onError(exception)
-      }
-    })
+    startUpdateTransition(() => { deleteForm(formToDelete.id) })
+  }
+
+  async function deleteForm(id: number) {
+    const result = await Form.deleteForm(id)
+    result.success ? handleDeleteSuccess() : onError(result.message)
   }
 
   return (

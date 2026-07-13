@@ -46,14 +46,15 @@ export function FormSearchBar() {
 
     async function search() {
       setIsSearching(true)
-      try {
-        const response = await Form.getAllForms({ status: 'all', search: debouncedQuery, page: 1, limit: SEARCH_LIMIT })
-        if (cancelled) return
-        setResults(response.data)
-        setMeta({ page: response.meta.page, total: response.meta.total, total_pages: response.meta.total_pages })
-      } finally {
-        if (!cancelled) setIsSearching(false)
+      const result = await Form.getAllForms({ status: 'all', search: debouncedQuery, page: 1, limit: SEARCH_LIMIT })
+      if (cancelled) return
+
+      if (result.success) {
+        setResults(result.data.data)
+        setMeta({ page: result.data.meta.page, total: result.data.meta.total, total_pages: result.data.meta.total_pages })
       }
+
+      setIsSearching(false)
     }
 
     search()
@@ -64,18 +65,19 @@ export function FormSearchBar() {
 
   async function handleLoadMore() {
     setIsLoadingMore(true)
-    try {
-      const response = await Form.getAllForms({
-        status: 'all',
-        search: debouncedQuery,
-        page: meta.page + 1,
-        limit: SEARCH_LIMIT,
-      })
-      setResults(current => [...current, ...response.data])
-      setMeta({ page: response.meta.page, total: response.meta.total, total_pages: response.meta.total_pages })
-    } finally {
-      setIsLoadingMore(false)
+    const result = await Form.getAllForms({
+      status: 'all',
+      search: debouncedQuery,
+      page: meta.page + 1,
+      limit: SEARCH_LIMIT,
+    })
+
+    if (result.success) {
+      setResults(current => [...current, ...result.data.data])
+      setMeta({ page: result.data.meta.page, total: result.data.meta.total, total_pages: result.data.meta.total_pages })
     }
+
+    setIsLoadingMore(false)
   }
 
   function handleQueryChange(event: React.ChangeEvent<HTMLInputElement>) {

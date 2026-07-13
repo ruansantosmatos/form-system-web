@@ -1,7 +1,7 @@
 'use server'
 import { httpClient } from '../http-client'
 import { handleApiError } from '@/src/utils'
-import type { ApiCustomOptions, UpdateFieldOptionData } from '@/src/types'
+import type { ActionResult, ApiCustomOptions, UpdateFieldOptionData } from '@/src/types'
 
 const errors: Record<number, string> = {
   400: 'Dados inválidos.',
@@ -13,13 +13,14 @@ export async function updateFieldOption(
   fieldId: number,
   optionId: number,
   data: UpdateFieldOptionData,
-): Promise<void> {
+): Promise<ActionResult<void>> {
   try {
     const path = `/forms/${formId}/fields/${fieldId}/options/${optionId}`
     const body = JSON.stringify(data)
     const options: ApiCustomOptions = { method: 'PATCH', body }
     await httpClient({ path, options })
+    return { success: true, data: undefined }
   } catch (error) {
-    handleApiError(error, errors, 'Falha ao atualizar opção.')
+    return handleApiError(error, errors, 'Falha ao atualizar opção.')
   }
 }

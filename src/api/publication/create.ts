@@ -1,7 +1,7 @@
 'use server'
 import { httpClient } from '../http-client'
 import { handleApiError } from '@/src/utils'
-import type { ApiCustomOptions, CreatePublicationData, CreatePublicationResponse } from '@/src/types'
+import type { ActionResult, ApiCustomOptions, CreatePublicationData, CreatePublicationResponse } from '@/src/types'
 
 const errors: Record<number, string> = {
   400: 'Dados inválidos.',
@@ -12,15 +12,15 @@ const errors: Record<number, string> = {
 export async function createPublication(
   formId: number,
   data: CreatePublicationData = {},
-): Promise<CreatePublicationResponse> {
+): Promise<ActionResult<CreatePublicationResponse>> {
   try {
     const path = `/forms/${formId}/publication`
     const body = JSON.stringify(data)
     const options: ApiCustomOptions = { method: 'POST', body }
 
-    const response = await httpClient<CreatePublicationResponse>({ path, options })
-    return response as CreatePublicationResponse
+    const responseData = await httpClient<CreatePublicationResponse>({ path, options })
+    return { success: true, data: responseData }
   } catch (error) {
-    handleApiError(error, errors, 'Falha ao publicar formulário.')
+    return handleApiError(error, errors, 'Falha ao publicar formulário.')
   }
 }

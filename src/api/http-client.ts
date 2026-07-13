@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 import { ApiRequestOptions } from '../types/api'
 import { ApiRequestError, forwardSetCookies, getSessionInfo, refreshTokens } from '../utils'
 
-export async function httpClient<T>({ path, options }: ApiRequestOptions): Promise<T | Error> {
+export async function httpClient<T>({ path, options }: ApiRequestOptions): Promise<T> {
   const cookieStore = await cookies()
 
   const { headers: customHeaders, ...restOptions } = options || {}

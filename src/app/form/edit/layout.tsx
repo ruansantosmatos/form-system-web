@@ -3,16 +3,23 @@ import Link from 'next/link'
 import { cn } from '@/src/lib/utils'
 import { Form } from '@/src/api/form'
 import { useEffect, useState } from 'react'
+import { useFormTitle } from '@/src/hooks'
 import { Publication } from '@/src/api/publication'
 import { Button } from '@/src/components/ui/button'
 import { useParams, usePathname } from 'next/navigation'
-import { PublishSuccessDialog } from '@/src/features/form/PublishSuccessDialog'
-import { useFormTitle } from '@/src/hooks'
 import { FormTitleProvider } from '@/src/providers'
+import { PublishSuccessDialog } from '@/src/features/form/PublishSuccessDialog'
 import { Star, Eye, NotepadText, Loader2, SlidersHorizontal } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
+import type { ActionResult } from '@/src/types'
 
 type Tab = { label: string; segment: string }
+
+function unwrap<T>(result: ActionResult<T>): T | undefined {
+  if (result.success) return result.data
+  alert(result.message)
+  return undefined
+}
 
 const TABS: Tab[] = [
   { label: 'Formulário', segment: '' },
@@ -44,28 +51,23 @@ function FormLayoutContent({ children }: { children: React.ReactNode }) {
   }, [id])
 
   async function fetchFormData() {
-    try {
-      const form = await Form.getFormById(Number(id))
-      const publication = await Publication.getPublicationByFormId(Number(id))
+    const form = unwrap(await Form.getFormById(Number(id)))
+    if (!form) return
 
-      setTitle(form.title)
-      setFavorite(form.is_favorite ?? false)
+    const publication = unwrap(await Publication.getPublicationByFormId(Number(id)))
+    if (publication === undefined) return
 
-      setPublished(publication !== null)
-      if (publication) setPublicationHash(publication.hash)
-    } catch {
-      alert('falha na busca das informações do formulário')
-    }
+    setTitle(form.title)
+    setFavorite(form.is_favorite ?? false)
+
+    setPublished(publication !== null)
+    if (publication) setPublicationHash(publication.hash)
   }
 
   async function handleToggleFavorite() {
-    try {
-      const newValue = !favorite
-      await Form.favoriteForm(formId)
-      setFavorite(newValue)
-    } catch {
-      setFavorite(false)
-    }
+    const newValue = !favorite
+    const result = await Form.favoriteForm(formId)
+    result.success ? setFavorite(newValue) : setFavorite(false)
   }
 
   async function handlePublish() {
@@ -74,18 +76,16 @@ function FormLayoutContent({ children }: { children: React.ReactNode }) {
       return
     }
 
-    try {
-      setPublishing(true)
-      const publication = await Publication.createPublication(formId)
-      setPublicationHash(publication.hash)
+    setPublishing(true)
+    const publication = unwrap(await Publication.createPublication(formId))
 
+    if (publication) {
+      setPublicationHash(publication.hash)
       setPublishDialogOpen(true)
       await fetchFormData()
-    } catch {
-      alert('Falha ao publicar formulário.')
-    } finally {
-      setPublishing(false)
     }
+
+    setPublishing(false)
   }
 
   function tabHref(segment: string) {
@@ -173,7 +173,11 @@ function FormLayoutContent({ children }: { children: React.ReactNode }) {
       </header>
       <main className="flex-1 overflow-x-hidden overflow-y-auto">{children}</main>
       {publicationHash && (
-        <PublishSuccessDialog hash={publicationHash} open={publishDialogOpen} onOpenChange={setPublishDialogOpen} />
+        <PublishSuccessDialog 
+          hash={publicationHash} 
+          open={publishDialogOpen} 
+          onOpenChange={setPublishDialogOpen} 
+        />
       )}
     </div>
   )

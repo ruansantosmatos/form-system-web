@@ -1,4 +1,5 @@
 'use client'
+import { toPromise } from '@/src/utils'
 import { useEffect, useState } from 'react'
 import { Form } from '@/src/api/form'
 import { useAutoSave, useFormTitle } from '@/src/hooks'
@@ -44,7 +45,7 @@ export function FormHeaderCard({
     const next = { ...values, [field]: value }
     setValues(next)
     if (field === 'title') setTitle(value)
-    scheduleUpdate(next => Form.updateForm(formId, next), next)
+    scheduleUpdate(next => toPromise(Form.updateForm(formId, next)), next)
   }
 
   return (

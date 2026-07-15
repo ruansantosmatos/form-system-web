@@ -8,10 +8,7 @@ const errors: Record<number, string> = {
   404: 'Configuração não encontrada.',
 }
 
-export async function updateFormConfig(
-  formId: number,
-  data: UpdateFormConfigData,
-): Promise<ActionResult<FormConfig>> {
+export async function updateFormConfig(formId: number, data: UpdateFormConfigData): Promise<ActionResult<FormConfig>> {
   try {
     const path = `/forms/${formId}/config`
     const body = JSON.stringify(data)

@@ -9,15 +9,12 @@ export function useSignOut() {
   const [isLoading, setIsLoading] = useState(false)
 
   async function signOut() {
-    try {
-      setIsLoading(true)
-      await Auth.logout()
-      router.push('/login')
-    } catch (err) {
-      toast.error((err as Error).message ?? 'Falha ao encerrar a sessão.')
-    } finally {
-      setIsLoading(false)
-    }
+    setIsLoading(true)
+    const result = await Auth.logout()
+
+    result.success ? router.push('/login') : toast.error(result.message)
+
+    setIsLoading(false)
   }
 
   return { signOut, isLoading }

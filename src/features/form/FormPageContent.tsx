@@ -53,11 +53,17 @@ export function FormPageContent({
   const [sections, setSections] = useState<SectionWithFields[]>(initialSections)
   const sectionsRef = useRef(sections)
 
-  useEffect(() => { sectionsRef.current = sections }, [sections])
+  useEffect(() => {
+    sectionsRef.current = sections
+  }, [sections])
 
-  useEffect(() => { getFieldsForForm() }, [formId])
+  useEffect(() => {
+    getFieldsForForm()
+  }, [formId])
 
-  useEffect(() => { if (mergeOpen) refreshSections() }, [mergeOpen])
+  useEffect(() => {
+    if (mergeOpen) refreshSections()
+  }, [mergeOpen])
 
   function unwrap<T>(result: ActionResult<T>): T | undefined {
     if (result.success) return result.data

@@ -20,7 +20,9 @@ export function NewFormSection({ onError, onSuccess }: NewFormSectionProps) {
   }
 
   function onSubmit(data: CreateFormValues) {
-    startTransition(() => { createForm(data) })
+    startTransition(() => {
+      createForm(data)
+    })
   }
 
   async function createForm(data: CreateFormValues) {
@@ -41,13 +43,7 @@ export function NewFormSection({ onError, onSuccess }: NewFormSectionProps) {
           <ColorfulPlus />
         </button>
       </div>
-      <FormDialog
-        open={open}
-        mode="create"
-        onSubmit={onSubmit}
-        onOpenChange={setOpen}
-        isPending={isPending}
-      />
+      <FormDialog open={open} mode="create" onSubmit={onSubmit} onOpenChange={setOpen} isPending={isPending} />
     </section>
   )
 }

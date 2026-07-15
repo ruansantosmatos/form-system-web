@@ -3,10 +3,7 @@ import { httpClient } from '../http-client'
 import { handleApiError } from '@/src/utils'
 import type { ActionResult, ApiCustomOptions, SectionField } from '@/src/types'
 
-export async function getFieldsBySectionId(
-  formId: number,
-  sectionId: number,
-): Promise<ActionResult<SectionField[]>> {
+export async function getFieldsBySectionId(formId: number, sectionId: number): Promise<ActionResult<SectionField[]>> {
   try {
     const path = `/forms/${formId}/sections/${sectionId}/fields`
     const options: ApiCustomOptions = { method: 'GET' }

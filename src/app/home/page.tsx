@@ -21,7 +21,9 @@ export default function Home() {
   const [exception, setException] = useState<string | null>(null)
   const [queryParams, setQueryParams] = useState<GetAllFormsParams>({ status: 'all' })
 
-  useEffect(() => { loadInitialForms() }, [])
+  useEffect(() => {
+    loadInitialForms()
+  }, [])
 
   async function loadInitialForms() {
     const sort = await getFormsSortCookie()
@@ -97,10 +99,7 @@ export default function Home() {
         </Alert>
       )}
       <main className="flex flex-1 flex-col overflow-y-auto">
-        <NewFormSection 
-          onError={setException} 
-          onSuccess={getForms} 
-        />
+        <NewFormSection onError={setException} onSuccess={getForms} />
         <RecentFormsSection
           forms={forms}
           onSuccess={getForms}

@@ -124,7 +124,9 @@ export function RecentFormsSection({
 
   function onEditSubmit(data: CreateFormValues) {
     if (!formToEdit) return
-    startUpdateTransition(() => { updateForm(formToEdit.id, data) })
+    startUpdateTransition(() => {
+      updateForm(formToEdit.id, data)
+    })
   }
 
   async function updateForm(id: number, data: CreateFormValues) {
@@ -139,7 +141,9 @@ export function RecentFormsSection({
 
   function onDeleteConfirm() {
     if (!formToDelete) return
-    startUpdateTransition(() => { deleteForm(formToDelete.id) })
+    startUpdateTransition(() => {
+      deleteForm(formToDelete.id)
+    })
   }
 
   async function deleteForm(id: number) {

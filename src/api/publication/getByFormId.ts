@@ -3,9 +3,7 @@ import { httpClient } from '../http-client'
 import { ApiRequestError } from '@/src/utils'
 import type { ActionResult, ApiCustomOptions, GetPublicationResponse } from '@/src/types'
 
-export async function getPublicationByFormId(
-  formId: number,
-): Promise<ActionResult<GetPublicationResponse | null>> {
+export async function getPublicationByFormId(formId: number): Promise<ActionResult<GetPublicationResponse | null>> {
   try {
     const path = `/forms/${formId}/publication`
     const options: ApiCustomOptions = { method: 'GET' }

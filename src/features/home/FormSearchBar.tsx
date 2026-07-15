@@ -51,7 +51,11 @@ export function FormSearchBar() {
 
       if (result.success) {
         setResults(result.data.data)
-        setMeta({ page: result.data.meta.page, total: result.data.meta.total, total_pages: result.data.meta.total_pages })
+        setMeta({
+          page: result.data.meta.page,
+          total: result.data.meta.total,
+          total_pages: result.data.meta.total_pages,
+        })
       }
 
       setIsSearching(false)

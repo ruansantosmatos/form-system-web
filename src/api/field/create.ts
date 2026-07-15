@@ -8,10 +8,7 @@ const errors: Record<number, string> = {
   404: 'Formulário não encontrado.',
 }
 
-export async function createField(
-  formId: number,
-  data: CreateFieldData,
-): Promise<ActionResult<CreateFieldResponse>> {
+export async function createField(formId: number, data: CreateFieldData): Promise<ActionResult<CreateFieldResponse>> {
   try {
     const path = `/forms/${formId}/fields`
     const body = JSON.stringify(data)

@@ -53,11 +53,17 @@ export function AccountPopover({ user }: AccountPopoverProps) {
           </button>
         </div>
         <div className="text-muted-foreground flex items-center justify-center gap-1 pb-3 text-[11px]">
-          <a href="/privacy" className="transition-colors hover:text-indigo-600 hover:underline dark:hover:text-indigo-400">
+          <a
+            href="/privacy"
+            className="transition-colors hover:text-indigo-600 hover:underline dark:hover:text-indigo-400"
+          >
             Política de Privacidade
           </a>
           <span>·</span>
-          <a href="/terms" className="transition-colors hover:text-indigo-600 hover:underline dark:hover:text-indigo-400">
+          <a
+            href="/terms"
+            className="transition-colors hover:text-indigo-600 hover:underline dark:hover:text-indigo-400"
+          >
             Termos de Serviço
           </a>
         </div>

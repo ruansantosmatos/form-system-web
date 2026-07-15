@@ -89,14 +89,10 @@ export function SubmissionDetailDialog({
       setError(null)
       setLoading(true)
 
-      try {
-        const data = await Submission.getSubmission(formId, id)
-        setSubmission(data)
-      } catch (e) {
-        setError((e as Error).message)
-      } finally {
-        setLoading(false)
-      }
+      const result = await Submission.getSubmission(formId, id)
+      result.success ? setSubmission(result.data) : setError(result.message)
+
+      setLoading(false)
     }
 
     fetchSubmission(submissionId)

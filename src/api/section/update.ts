@@ -8,10 +8,7 @@ const errors: Record<number, string> = {
   404: 'Formulário não encontrado.',
 }
 
-export async function updateSections(
-  formId: number,
-  sections: UpdateSectionItem[],
-): Promise<ActionResult<void>> {
+export async function updateSections(formId: number, sections: UpdateSectionItem[]): Promise<ActionResult<void>> {
   try {
     const path = `/forms/${formId}/sections`
     const body = JSON.stringify({ sections: sections })

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { getSessionInfo } from '@/src/utils'
+import { getSessionInfo, unwrapOrNotFound } from '@/src/utils'
 import { Publication } from '@/src/api/publication'
 import { RespondForm } from '@/src/features/respond/RespondForm'
 
@@ -10,11 +10,12 @@ export default async function RespondFormPage({ searchParams }: Props) {
 
   if (!hash) notFound()
 
-  const [{ publication, form, sections, fields }, { access_token }] = await Promise.all([
-    Publication.getPublicationByHash(hash).catch(() => notFound()),
+  const [publicationResult, { access_token }] = await Promise.all([
+    Publication.getPublicationByHash(hash),
     getSessionInfo(),
   ])
 
+  const { publication, form, sections, fields } = unwrapOrNotFound(publicationResult)
   const isAuthenticated = !!access_token
 
   return (

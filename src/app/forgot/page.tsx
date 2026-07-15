@@ -47,8 +47,8 @@ export default function ForgotPassword() {
             <div className="space-y-1.5">
               <h2 className="text-base font-semibold text-gray-900 sm:text-lg">Verifique seu e-mail</h2>
               <p className="text-muted-foreground text-sm">
-                Enviamos um link de redefinição de senha para <span className="font-medium text-gray-700">{sentTo}</span>. Verifique
-                também a caixa de spam.
+                Enviamos um link de redefinição de senha para{' '}
+                <span className="font-medium text-gray-700">{sentTo}</span>. Verifique também a caixa de spam.
               </p>
             </div>
             <a

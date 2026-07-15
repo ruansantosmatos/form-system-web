@@ -3,12 +3,12 @@ import { Fragment } from 'react'
 import { Form } from '@/src/api/form'
 import { Field } from '@/src/api/field'
 import { notFound } from 'next/navigation'
-import { buildTypeMap } from '@/src/utils'
 import { Section } from '@/src/api/section'
 import { Publication } from '@/src/api/publication'
 import { Button } from '@/src/components/ui/button'
-import { ArrowLeft, Globe, TriangleAlert } from 'lucide-react'
 import { SensitiveDataNotice } from '@/src/components'
+import { buildTypeMap, unwrapAllOrNotFound } from '@/src/utils'
+import { ArrowLeft, Globe, TriangleAlert } from 'lucide-react'
 import { QuestionCard } from '@/src/features/preview/QuestionCard'
 import { SectionHeader } from '@/src/features/preview/SectionHeader'
 import type { FormField, FieldOption, SectionField } from '@/src/types'
@@ -22,13 +22,15 @@ export default async function FormPreviewPage({ searchParams }: Props) {
 
   const formId = Number(id)
 
-  const [form, sections, fieldCategories, formFields, publication] = await Promise.all([
-    Form.getFormById(formId),
-    Section.getSectionsByFormId(formId),
-    Field.getFieldCategories(),
-    Field.getFieldsByFormId(formId),
-    Publication.getPublicationByFormId(formId),
-  ]).catch(() => notFound())
+  const [form, sections, fieldCategories, formFields, publication] = unwrapAllOrNotFound(
+    await Promise.all([
+      Form.getFormById(formId),
+      Section.getSectionsByFormId(formId),
+      Field.getFieldCategories(),
+      Field.getFieldsByFormId(formId),
+      Publication.getPublicationByFormId(formId),
+    ]),
+  )
 
   const typeMap = buildTypeMap(fieldCategories)
 
@@ -40,12 +42,10 @@ export default async function FormPreviewPage({ searchParams }: Props) {
 
   const optionFieldIds = allFields.filter(f => OPTION_TYPE_NAMES.has(typeMap[f.type_id])).map(f => f.id)
 
-  const optionResults = await Promise.all(
-    optionFieldIds.map(fieldId => Field.getFieldOptions(formId, fieldId).catch(() => [] as FieldOption[])),
-  )
+  const optionResults = await Promise.all(optionFieldIds.map(fieldId => Field.getFieldOptions(formId, fieldId)))
 
   const optionsMap: Record<number, FieldOption[]> = Object.fromEntries(
-    optionFieldIds.map((fieldId, i) => [fieldId, optionResults[i]]),
+    optionFieldIds.map((fieldId, i) => [fieldId, optionResults[i].success ? optionResults[i].data : []]),
   )
 
   return (

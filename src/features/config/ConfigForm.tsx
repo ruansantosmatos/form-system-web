@@ -62,15 +62,16 @@ export function ConfigForm({ formId, initialConfig }: ConfigFormProps) {
   async function handleSave() {
     setSaving(true)
     setError(null)
-    try {
-      const saved = await FormApi.updateFormConfig(formId, config)
-      setConfig(saved)
+
+    const result = await FormApi.updateFormConfig(formId, config)
+    if (result.success) {
+      setConfig(result.data)
       setDirty(false)
-    } catch (e) {
-      setError((e as Error).message)
-    } finally {
-      setSaving(false)
+    } else {
+      setError(result.message)
     }
+
+    setSaving(false)
   }
 
   function validateDates(startsAt?: string | null, expiresAt?: string | null): DateErrors {

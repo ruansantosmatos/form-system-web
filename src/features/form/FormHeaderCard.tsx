@@ -1,5 +1,5 @@
 'use client'
-import { toPromise } from '@/src/utils'
+import { toPromise } from '@/src/utils/to-promise'
 import { useEffect, useState } from 'react'
 import { Form } from '@/src/api/form'
 import { useAutoSave, useFormTitle } from '@/src/hooks'

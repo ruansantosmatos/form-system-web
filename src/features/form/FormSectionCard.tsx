@@ -1,6 +1,6 @@
 'use client'
 import { useAutoSave } from '@/src/hooks'
-import { toPromise } from '@/src/utils'
+import { toPromise } from '@/src/utils/to-promise'
 import { Button } from '@/src/components/ui/button'
 import { AutoResizeTextarea } from '@/src/components'
 import { Section as SectionApi } from '@/src/api/section'

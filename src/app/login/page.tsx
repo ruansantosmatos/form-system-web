@@ -42,17 +42,12 @@ function LoginForm() {
   })
 
   async function onSubmit(data: LoginFormData) {
-    try {
-      const email = data.email.trim()
-      const password = data.password.trim()
-      const remember_me = data.remember
+    const email = data.email.trim()
+    const password = data.password.trim()
 
-      await Auth.login({ email, password, remember_me })
-      route.push(redirect ?? '/home')
-    } catch (error) {
-      const exception = (error as Error).message
-      setServerError(exception)
-    }
+    const remember_me = data.remember
+    const result = await Auth.login({ email, password, remember_me })
+    result.success ? route.push(redirect ?? '/home') : setServerError(result.message)
   }
 
   return (

@@ -1,7 +1,7 @@
 'use server'
 import { httpClient } from '../http-client'
 import { handleApiError } from '@/src/utils'
-import type { ApiCustomOptions, SubmitFormData } from '@/src/types'
+import type { ActionResult, ApiCustomOptions, SubmitFormData } from '@/src/types'
 
 const errors: Record<number, string> = {
   400: 'Respostas inválidas.',
@@ -11,14 +11,15 @@ const errors: Record<number, string> = {
   422: 'O formulário está fora do período de coleta.',
 }
 
-export async function submitForm(formId: number, data: SubmitFormData): Promise<void> {
+export async function submitForm(formId: number, data: SubmitFormData): Promise<ActionResult<void>> {
   try {
     const path = `/forms/${formId}/submissions`
     const body = JSON.stringify(data)
 
     const options: ApiCustomOptions = { method: 'POST', body }
     await httpClient<void>({ path, options })
+    return { success: true, data: undefined }
   } catch (error) {
-    handleApiError(error, errors, 'Falha ao enviar respostas.')
+    return handleApiError(error, errors, 'Falha ao enviar respostas.')
   }
 }

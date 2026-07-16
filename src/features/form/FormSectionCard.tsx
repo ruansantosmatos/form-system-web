@@ -1,13 +1,14 @@
 'use client'
 import { useAutoSave } from '@/src/hooks'
+import { toPromise } from '@/src/utils/to-promise'
 import { Button } from '@/src/components/ui/button'
 import { AutoResizeTextarea } from '@/src/components'
-import { useState, useEffect, useImperativeHandle, type Ref } from 'react'
 import { Section as SectionApi } from '@/src/api/section'
+import { CirclePlus, Copy, MoreVertical, Trash2 } from 'lucide-react'
 import { FormQuestionCard, type FieldValues } from './FormQuestionCard'
+import { useState, useEffect, useImperativeHandle, type Ref } from 'react'
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { restrictToVerticalAxis, restrictToWindowEdges } from '@dnd-kit/modifiers'
-import { CirclePlus, Copy, MoreVertical, Trash2 } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import {
@@ -19,6 +20,7 @@ import {
   DialogTitle,
 } from '@/src/components/ui/dialog'
 import type {
+  ActionResult,
   CreateFieldData,
   CreateFieldOptionData,
   FieldCategory,
@@ -26,12 +28,6 @@ import type {
   SectionWithFields,
   UpdateFieldItem,
 } from '@/src/types'
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from '@/src/components/ui/dropdown-menu'
 
 export interface FormSectionCardHandle {
   addQuestion: () => void
@@ -102,25 +98,36 @@ export function FormSectionCard({
     }
   }
 
-  function buildPayloadUpdateField(values: FieldValues, fieldId: number): UpdateFieldItem {
+  function buildPayloadUpdateField(values: FieldValues, fieldId: number): UpdateFieldItem | undefined {
     const category = getCategoryByTypeId(values.typeId)
-    if (!category) throw new Error('Categoria do campo não encontrada.')
+    if (!category) return undefined
 
     return {
       id: fieldId,
       label: values.label,
       required: values.required,
       type_id: Number(values.typeId),
-      category_id: category?.id,
+      category_id: category.id,
     }
   }
 
+  function unwrap<T>(result: ActionResult<T>): T | undefined {
+    if (result.success) return result.data
+    onError?.(result.message)
+    return undefined
+  }
+
+  function succeeded(result: ActionResult<unknown>): boolean {
+    if (!result.success) onError?.(result.message)
+    return result.success
+  }
+
   function handleCreateOption(fieldId: number) {
-    return (data: CreateFieldOptionData) => SectionApi.createFieldOption(formId, section.id, fieldId, data)
+    return (data: CreateFieldOptionData) => toPromise(SectionApi.createFieldOption(formId, section.id, fieldId, data))
   }
 
   function handleDeleteOption(fieldId: number) {
-    return (optionId: number) => SectionApi.deleteFieldOption(formId, section.id, fieldId, optionId)
+    return (optionId: number) => toPromise(SectionApi.deleteFieldOption(formId, section.id, fieldId, optionId))
   }
 
   function handleDeleteClick() {
@@ -133,103 +140,75 @@ export function FormSectionCard({
 
   function handleUpdateOption(fieldId: number) {
     return (optionId: number, data: { label: string; value: string }) =>
-      SectionApi.updateFieldOption(formId, section.id, fieldId, optionId, data)
+      toPromise(SectionApi.updateFieldOption(formId, section.id, fieldId, optionId, data))
   }
 
   function handleLoadOptions(fieldId: number) {
-    return () => SectionApi.getFieldOptions(formId, section.id, fieldId)
+    return () => toPromise(SectionApi.getFieldOptions(formId, section.id, fieldId))
   }
 
   function handleChange(field: 'title' | 'description', value: string) {
     const next = { ...values, [field]: value }
     setValues(next)
-    scheduleUpdate(next => SectionApi.updateSections(formId, [{ id: section.id, ...next }]), next)
+    scheduleUpdate(next => toPromise(SectionApi.updateSections(formId, [{ id: section.id, ...next }])), next)
   }
 
   async function getSectionFields(): Promise<SectionField[]> {
-    try {
-      const fields = await SectionApi.getFieldsBySectionId(formId, section.id)
-      setQuestions(fields.map(toQuestionEntry))
-      return fields
-    } catch (error) {
-      const exception = (error as Error).message
-      onError?.(exception)
-      return []
-    }
+    const fields = unwrap(await SectionApi.getFieldsBySectionId(formId, section.id))
+    if (fields) setQuestions(fields.map(toQuestionEntry))
+    return fields ?? []
   }
 
   async function handleDuplicateQuestion(fieldId: number) {
-    try {
-      await SectionApi.cloneField(formId, section.id, fieldId)
-      await getSectionFields()
-    } catch (error) {
-      onError?.((error as Error).message)
-    }
+    if (!succeeded(await SectionApi.cloneField(formId, section.id, fieldId))) return
+    await getSectionFields()
   }
 
   async function handleDeleteQuestion(fieldId: number) {
-    try {
-      await SectionApi.deleteField(formId, section.id, fieldId)
-      await getSectionFields()
-    } catch (error) {
-      const exception = (error as Error).message
-      onError?.(exception)
-    }
+    if (!succeeded(await SectionApi.deleteField(formId, section.id, fieldId))) return
+    await getSectionFields()
   }
 
   async function handleUpdateQuestion(fieldId: number, values: FieldValues) {
-    try {
-      const payload = buildPayloadUpdateField(values, fieldId)
-      await SectionApi.updateFields(formId, section.id, [payload])
-      await getSectionFields()
-    } catch (error) {
-      const exception = (error as Error).message
-      onError?.(exception)
-    }
+    const payload = buildPayloadUpdateField(values, fieldId)
+    if (!payload) return onError?.('Categoria do campo não encontrada.')
+
+    if (!succeeded(await SectionApi.updateFields(formId, section.id, [payload]))) return
+    await getSectionFields()
   }
 
   async function handleFieldDragEnd(event: DragEndEvent) {
-    try {
-      const { active, over } = event
-      if (!over || active.id === over.id) return
+    const { active, over } = event
+    if (!over || active.id === over.id) return
 
-      const oldIndex = questions.findIndex(q => q.key === active.id)
-      const newIndex = questions.findIndex(q => q.key === over.id)
+    const oldIndex = questions.findIndex(q => q.key === active.id)
+    const newIndex = questions.findIndex(q => q.key === over.id)
 
-      const reordered = arrayMove(questions, oldIndex, newIndex)
-      setQuestions(reordered)
+    const reordered = arrayMove(questions, oldIndex, newIndex)
+    setQuestions(reordered)
 
-      const payload: UpdateFieldItem[] = reordered.map((q, index) => ({ id: q.key, order: index + 1 }))
-      await SectionApi.updateFields(formId, section.id, payload)
-    } catch (error) {
-      const exception = (error as Error).message
-      onError?.(exception)
-    }
+    const payload: UpdateFieldItem[] = reordered.map((q, index) => ({ id: q.key, order: index + 1 }))
+    succeeded(await SectionApi.updateFields(formId, section.id, payload))
   }
 
   async function handleAddQuestion() {
-    try {
-      const defaultCategory = fieldCategories[0]
-      const defaultType = defaultCategory?.fieldTypes[0]
-      if (!defaultCategory || !defaultType) return
+    const defaultCategory = fieldCategories[0]
+    const defaultType = defaultCategory?.fieldTypes[0]
+    if (!defaultCategory || !defaultType) return
 
-      const currentFields = await getSectionFields()
-      const order = currentFields.length > 0 ? Math.max(...currentFields.map(f => f.order)) + 1 : 1
+    const currentFields = await getSectionFields()
+    const order = currentFields.length > 0 ? Math.max(...currentFields.map(f => f.order)) + 1 : 1
 
-      const data: CreateFieldData = {
-        label: 'Pergunta',
-        order,
-        type_id: defaultType.id,
-        required: false,
-        category_id: defaultCategory.id,
-      }
-
-      await SectionApi.createField(formId, section.id, data)
-      await getSectionFields()
-    } catch (error) {
-      const exception = (error as Error).message
-      onError?.(exception)
+    const data: CreateFieldData = {
+      label: 'Pergunta',
+      order,
+      type_id: defaultType.id,
+      required: false,
+      category_id: defaultCategory.id,
     }
+
+    if (!succeeded(await SectionApi.createField(formId, section.id, data))) return
+    await getSectionFields()
   }
 
   return (

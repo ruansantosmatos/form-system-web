@@ -1,16 +1,16 @@
 'use server'
 import { httpClient } from '../http-client'
 import { handleApiError } from '@/src/utils'
-import type { ApiCustomOptions, FieldOption } from '@/src/types'
+import type { ActionResult, ApiCustomOptions, FieldOption } from '@/src/types'
 
-export async function getFieldOptions(formId: number, fieldId: number): Promise<FieldOption[]> {
+export async function getFieldOptions(formId: number, fieldId: number): Promise<ActionResult<FieldOption[]>> {
   try {
     const path = `/forms/${formId}/fields/${fieldId}/options`
     const options: ApiCustomOptions = { method: 'GET' }
 
-    const response = await httpClient<FieldOption[]>({ path, options })
-    return response as FieldOption[]
+    const data = await httpClient<FieldOption[]>({ path, options })
+    return { success: true, data }
   } catch (error) {
-    handleApiError(error, { 404: 'Campo não encontrado.' }, 'Falha ao buscar opções do campo.')
+    return handleApiError(error, { 404: 'Campo não encontrado.' }, 'Falha ao buscar opções do campo.')
   }
 }

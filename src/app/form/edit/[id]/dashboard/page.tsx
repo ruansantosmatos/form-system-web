@@ -1,6 +1,7 @@
 'use server'
 
 import { notFound } from 'next/navigation'
+import { unwrapOrNotFound } from '@/src/utils'
 import { Submission } from '@/src/api/submission'
 import { SubmissionsDashboard } from '@/src/features/dashboard/SubmissionsDashboard'
 
@@ -12,9 +13,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ id: 
 
   if (!id || isNaN(formId)) notFound()
 
-  const initialResult = await Submission.getAllSubmissions(formId, { page: 1, limit: PAGE_LIMIT }).catch(() =>
-    notFound(),
-  )
+  const initialResult = unwrapOrNotFound(await Submission.getAllSubmissions(formId, { page: 1, limit: PAGE_LIMIT }))
 
   return <SubmissionsDashboard formId={formId} initialResult={initialResult} />
 }

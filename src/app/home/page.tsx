@@ -15,11 +15,11 @@ import { Alert, AlertTitle, AlertDescription } from '@/src/components/ui/alert'
 export default function Home() {
   const { user } = useUser()
   const [isLoading, setIsLoading] = useState(true)
-  const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [forms, setForms] = useState<FormType[]>([])
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const [meta, setMeta] = useState({ page: 1, total_pages: 1 })
   const [exception, setException] = useState<string | null>(null)
   const [queryParams, setQueryParams] = useState<GetAllFormsParams>({ status: 'all' })
-  const [meta, setMeta] = useState({ page: 1, total_pages: 1 })
 
   useEffect(() => {
     loadInitialForms()
@@ -34,38 +34,34 @@ export default function Home() {
     getForms({ sort })
   }
 
+  async function fetchForms(nextParams: GetAllFormsParams, { append }: { append: boolean }) {
+    setQueryParams(nextParams)
+    const result = await Form.getAllForms(nextParams)
+
+    if (!result.success) {
+      setException(result.message)
+      return false
+    }
+
+    setForms(current => (append ? [...current, ...result.data.data] : result.data.data))
+    setMeta({ page: result.data.meta.page, total_pages: result.data.meta.total_pages })
+    return true
+  }
+
   async function getForms(partial?: Partial<GetAllFormsParams>) {
     const nextParams: GetAllFormsParams = { ...queryParams, ...partial, page: 1 }
-    setQueryParams(nextParams)
-    try {
-      setIsLoading(true)
-      const response = await Form.getAllForms(nextParams)
+    setIsLoading(true)
 
-      setForms(response.data)
-      setMeta({ page: response.meta.page, total_pages: response.meta.total_pages })
-      setTimeout(() => setIsLoading(false), 500)
-    } catch (err) {
-      const exception = (err as Error).message
-      setException(exception)
-      setIsLoading(false)
-    }
+    const success = await fetchForms(nextParams, { append: false })
+    success ? setTimeout(() => setIsLoading(false), 500) : setIsLoading(false)
   }
 
   async function loadMoreForms() {
     const nextParams: GetAllFormsParams = { ...queryParams, page: meta.page + 1 }
-    setQueryParams(nextParams)
-    try {
-      setIsLoadingMore(true)
-      const response = await Form.getAllForms(nextParams)
+    setIsLoadingMore(true)
 
-      setForms(current => [...current, ...response.data])
-      setMeta({ page: response.meta.page, total_pages: response.meta.total_pages })
-    } catch (err) {
-      const exception = (err as Error).message
-      setException(exception)
-    } finally {
-      setIsLoadingMore(false)
-    }
+    await fetchForms(nextParams, { append: true })
+    setIsLoadingMore(false)
   }
 
   return (

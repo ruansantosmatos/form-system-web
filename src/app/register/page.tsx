@@ -41,17 +41,12 @@ function RegisterForm() {
   })
 
   async function onSubmit(data: RegisterFormData) {
-    try {
-      const name = data.name.trim()
-      const email = data.email.trim()
-      const password = data.password.trim()
+    const name = data.name.trim()
+    const email = data.email.trim()
+    const password = data.password.trim()
 
-      await Auth.register({ name, email, password })
-      route.push(redirect ?? '/home')
-    } catch (error) {
-      const exception = (error as Error).message
-      setServerError(exception)
-    }
+    const result = await Auth.register({ name, email, password })
+    result.success ? route.push(redirect ?? '/home') : setServerError(result.message)
   }
 
   return (

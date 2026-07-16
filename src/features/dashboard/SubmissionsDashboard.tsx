@@ -7,7 +7,16 @@ import { SubmissionDetailDialog } from './SubmissionDetailDialog'
 import { SubmissionExportDialog } from './SubmissionExportDialog'
 import { Avatar, AvatarFallback } from '@/src/components/ui/avatar'
 import type { SubmissionListResult, SubmissionRespondent } from '@/src/types'
-import { Users, User, ChevronLeft, ChevronRight, ChevronRightIcon, TriangleAlert, Download, Loader2 } from 'lucide-react'
+import {
+  Users,
+  User,
+  ChevronLeft,
+  ChevronRight,
+  ChevronRightIcon,
+  TriangleAlert,
+  Download,
+  Loader2,
+} from 'lucide-react'
 
 const PAGE_LIMIT = 10
 
@@ -44,19 +53,18 @@ export function SubmissionsDashboard({ formId, initialResult }: SubmissionsDashb
   }
 
   async function handleExport() {
-    try {
-      setExporting(true)
-      const response = await Submission.exportSubmissions(formId)
+    setExporting(true)
+    const response = await Submission.exportSubmissions(formId)
 
-      response.success ?
-      setExportResult({ status: 'success', message: EXPORT_FEEDBACK_MESSAGES.success })
-      :
-      setExportResult({ status: 'error', message: EXPORT_FEEDBACK_MESSAGES.error })
-    } catch (e) {
-      setExportResult({ status: 'error', message: (e as Error).message || EXPORT_FEEDBACK_MESSAGES.error })
-    } finally {
-      setExporting(false)
+    if (!response.success) {
+      setExportResult({ status: 'error', message: response.message })
+    } else {
+      response.data.success
+        ? setExportResult({ status: 'success', message: EXPORT_FEEDBACK_MESSAGES.success })
+        : setExportResult({ status: 'error', message: EXPORT_FEEDBACK_MESSAGES.error })
     }
+
+    setExporting(false)
   }
 
   function getInitials(name: string): string {
@@ -70,17 +78,12 @@ export function SubmissionsDashboard({ formId, initialResult }: SubmissionsDashb
   }
 
   async function goToPage(page: number) {
-    try {
-      setLoading(true)
-      setError(null)
-      const next = await Submission.getAllSubmissions(formId, { page, limit: PAGE_LIMIT })
-      setResult(next)
-    } catch (e) {
-      const exception = (e as Error).message
-      setError(exception)
-    } finally {
-      setLoading(false)
-    }
+    setLoading(true)
+    setError(null)
+
+    const pageResult = await Submission.getAllSubmissions(formId, { page, limit: PAGE_LIMIT })
+    pageResult.success ? setResult(pageResult.data) : setError(pageResult.message)
+    setLoading(false)
   }
 
   return (

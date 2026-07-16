@@ -18,7 +18,7 @@ export function LegalDocumentLayout({ title, updatedAt, children }: LegalDocumen
         </a>
       </header>
       <main className="flex flex-1 items-start justify-center overflow-y-auto px-3 py-8 sm:px-6 sm:py-12">
-        <article className="border-border w-full min-w-0 max-w-3xl space-y-6 rounded-2xl border bg-white p-5 shadow-sm sm:space-y-8 sm:p-8">
+        <article className="border-border w-full max-w-3xl min-w-0 space-y-6 rounded-2xl border bg-white p-5 shadow-sm sm:space-y-8 sm:p-8">
           <div className="space-y-1.5">
             <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">{title}</h1>
             <p className="text-muted-foreground text-xs sm:text-sm">Última atualização em {updatedAt}</p>

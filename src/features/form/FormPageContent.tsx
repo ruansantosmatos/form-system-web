@@ -15,6 +15,7 @@ import { Alert, AlertTitle, AlertDescription } from '@/src/components/ui/alert'
 import { restrictToVerticalAxis, restrictToWindowEdges } from '@dnd-kit/modifiers'
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type {
+  ActionResult,
   FormField,
   FieldCategory,
   UpdateFieldItem,
@@ -61,11 +62,30 @@ export function FormPageContent({
   }, [formId])
 
   useEffect(() => {
-    if (!mergeOpen) return
-    SectionApi.getSectionsByFormId(formId)
-      .then(setSections)
-      .catch(error => setException((error as Error).message))
+    if (mergeOpen) refreshSections()
   }, [mergeOpen])
+
+  function unwrap<T>(result: ActionResult<T>): T | undefined {
+    if (result.success) return result.data
+    setException(result.message)
+    return undefined
+  }
+
+  function succeeded(result: ActionResult<unknown>): boolean {
+    if (!result.success) setException(result.message)
+    return result.success
+  }
+
+  function reportAndThrow(message: string): never {
+    setException(message)
+    throw new Error(message)
+  }
+
+  async function refreshSections() {
+    const updated = unwrap(await SectionApi.getSectionsByFormId(formId))
+    if (updated) setSections(updated)
+    return updated
+  }
 
   function handlePreviewForm() {
     router.push(`/form/preview?id=${formId}`)
@@ -74,195 +94,129 @@ export function FormPageContent({
   async function handleToggleFavorite() {
     const newValue = !favorite
     setFavorite(newValue)
-    try {
-      await Form.favoriteForm(formId)
-    } catch (error) {
-      setFavorite(!newValue)
-      setException((error as Error).message)
-    }
+
+    const result = await Form.favoriteForm(formId)
+    if (!succeeded(result)) setFavorite(!newValue)
   }
 
   async function getFieldsForForm() {
-    try {
-      const fields = await Field.getFieldsByFormId(formId)
-      setFormFields(fields)
-    } catch (error) {
-      setException((error as Error).message)
-    }
+    const fields = unwrap(await Field.getFieldsByFormId(formId))
+    if (fields) setFormFields(fields)
   }
 
   async function handleAddSection() {
-    try {
-      const current = sectionsRef.current
-      const order = current.length > 0 ? Math.max(...current.map(s => s.order)) + 1 : 1
+    const current = sectionsRef.current
+    const order = current.length > 0 ? Math.max(...current.map(s => s.order)) + 1 : 1
+    const data = { order, title: 'Seção sem título', description: 'Sem descrição' }
 
-      const data = { order, title: 'Seção sem título', description: 'Sem descrição' }
-      await SectionApi.createSection(formId, data)
+    if (!succeeded(await SectionApi.createSection(formId, data))) return
 
-      const updated = await SectionApi.getSectionsByFormId(formId)
-      setSections(updated)
-      await getFieldsForForm()
-    } catch (error) {
-      setException((error as Error).message)
-    }
+    await refreshSections()
+    await getFieldsForForm()
   }
 
   async function handleAddQuestion() {
-    try {
-      const defaultCategory = fieldCategories[0]
-      const defaultType = defaultCategory?.fieldTypes[0]
-      if (!defaultCategory || !defaultType) return
+    const defaultCategory = fieldCategories[0]
+    const defaultType = defaultCategory?.fieldTypes[0]
+    if (!defaultCategory || !defaultType) return
 
-      const allOrders = [...formFields.map(f => f.order), ...sections.flatMap(s => (s.fields ?? []).map(f => f.order))]
-      const order = allOrders.length > 0 ? Math.max(...allOrders) + 1 : 1
+    const allOrders = [...formFields.map(f => f.order), ...sections.flatMap(s => (s.fields ?? []).map(f => f.order))]
+    const order = allOrders.length > 0 ? Math.max(...allOrders) + 1 : 1
 
-      const data: CreateFieldData = {
-        label: 'Pergunta',
-        order,
-        type_id: defaultType.id,
-        required: false,
-        category_id: defaultCategory.id,
-      }
-
-      const field = await Field.createField(formId, data)
-      if (field.section_id) sectionRefs.current.get(field.section_id)?.refreshFields()
-      await getFieldsForForm()
-    } catch (error) {
-      setException((error as Error).message)
+    const data: CreateFieldData = {
+      label: 'Pergunta',
+      order,
+      type_id: defaultType.id,
+      required: false,
+      category_id: defaultCategory.id,
     }
+
+    const field = unwrap(await Field.createField(formId, data))
+    if (!field) return
+
+    if (field.section_id) sectionRefs.current.get(field.section_id)?.refreshFields()
+    await getFieldsForForm()
   }
 
   async function handleDeleteFormField(fieldId: number) {
-    try {
-      await Field.deleteField(formId, fieldId)
-      await getFieldsForForm()
-    } catch (error) {
-      setException((error as Error).message)
-    }
+    if (!succeeded(await Field.deleteField(formId, fieldId))) return
+    await getFieldsForForm()
   }
 
   async function handleDuplicateFormField(fieldId: number) {
-    try {
-      await Field.cloneField(formId, fieldId)
-      await getFieldsForForm()
-    } catch (error) {
-      setException((error as Error).message)
-    }
+    if (!succeeded(await Field.cloneField(formId, fieldId))) return
+    await getFieldsForForm()
   }
 
   async function handleUpdateFormField(fieldId: number, values: FieldValues) {
-    try {
-      const category = fieldCategories.find(cat => cat.fieldTypes.some(t => String(t.id) === values.typeId))
-      if (!category) throw new Error('Categoria não encontrada.')
+    const category = fieldCategories.find(cat => cat.fieldTypes.some(t => String(t.id) === values.typeId))
+    if (!category) return setException('Categoria não encontrada.')
 
-      const data: UpdateFieldItem = {
-        id: fieldId,
-        label: values.label,
-        category_id: category.id,
-        required: values.required,
-        type_id: Number(values.typeId),
-      }
-
-      await Field.updateFields(formId, [data])
-    } catch (error) {
-      setException((error as Error).message)
+    const data: UpdateFieldItem = {
+      id: fieldId,
+      label: values.label,
+      category_id: category.id,
+      required: values.required,
+      type_id: Number(values.typeId),
     }
+
+    succeeded(await Field.updateFields(formId, [data]))
   }
 
   async function handleLoadFieldOptions(fieldId: number) {
-    try {
-      return await Field.getFieldOptions(formId, fieldId)
-    } catch (error) {
-      setException((error as Error).message)
-      return []
-    }
+    return unwrap(await Field.getFieldOptions(formId, fieldId)) ?? []
   }
 
   async function handleCreateFieldOption(fieldId: number, data: CreateFieldOptionData) {
-    try {
-      return await Field.createFieldOption(formId, fieldId, data)
-    } catch (error) {
-      setException((error as Error).message)
-      throw error
-    }
+    const result = await Field.createFieldOption(formId, fieldId, data)
+    return result.success ? result.data : reportAndThrow(result.message)
   }
 
   async function handleDeleteFieldOption(fieldId: number, optionId: number) {
-    try {
-      await Field.deleteFieldOption(formId, fieldId, optionId)
-    } catch (error) {
-      setException((error as Error).message)
-      throw error
-    }
+    const result = await Field.deleteFieldOption(formId, fieldId, optionId)
+    if (!result.success) reportAndThrow(result.message)
   }
 
   async function handleUpdateFieldOption(fieldId: number, optionId: number, data: UpdateFieldOptionData) {
-    try {
-      await Field.updateFieldOption(formId, fieldId, optionId, data)
-    } catch (error) {
-      setException((error as Error).message)
-      throw error
-    }
+    const result = await Field.updateFieldOption(formId, fieldId, optionId, data)
+    if (!result.success) reportAndThrow(result.message)
   }
 
   async function handleFormFieldDragEnd(event: DragEndEvent) {
-    try {
-      const { active, over } = event
-      if (!over || active.id === over.id) return
-      const oldIndex = formFields.findIndex(f => f.id === active.id)
-      const newIndex = formFields.findIndex(f => f.id === over.id)
+    const { active, over } = event
+    if (!over || active.id === over.id) return
 
-      const reordered = arrayMove(formFields, oldIndex, newIndex)
-      setFormFields(reordered)
+    const oldIndex = formFields.findIndex(f => f.id === active.id)
+    const newIndex = formFields.findIndex(f => f.id === over.id)
 
-      const payload = reordered.map((f, i) => ({ id: f.id, order: i + 1 }))
-      await Field.updateFields(formId, payload)
-    } catch (error) {
-      setException((error as Error).message)
-    }
+    const reordered = arrayMove(formFields, oldIndex, newIndex)
+    setFormFields(reordered)
+
+    const payload = reordered.map((f, i) => ({ id: f.id, order: i + 1 }))
+    succeeded(await Field.updateFields(formId, payload))
   }
 
   async function handleDeleteSection(sectionId: number) {
-    try {
-      await SectionApi.deleteSection(formId, sectionId)
-      const updated = await SectionApi.getSectionsByFormId(formId)
-      setSections(updated)
-    } catch (error) {
-      setException((error as Error).message)
-    }
+    if (!succeeded(await SectionApi.deleteSection(formId, sectionId))) return
+    await refreshSections()
   }
 
   async function handleDuplicateSection(sectionId: number) {
-    try {
-      await SectionApi.cloneSection(formId, sectionId)
-      const updated = await SectionApi.getSectionsByFormId(formId)
-      setSections(updated)
-    } catch (error) {
-      setException((error as Error).message)
-    }
+    if (!succeeded(await SectionApi.cloneSection(formId, sectionId))) return
+    await refreshSections()
   }
 
   async function handleMergeSections(sourceId: number, destinationId: number) {
-    try {
-      await SectionApi.mergeSections(formId, sourceId, destinationId)
-      const updated = await SectionApi.getSectionsByFormId(formId)
+    const result = await SectionApi.mergeSections(formId, sourceId, destinationId)
+    if (!result.success) reportAndThrow(result.message)
 
-      setSections(updated)
-      sectionRefs.current.get(destinationId)?.refreshFields()
-    } catch (error) {
-      setException((error as Error).message)
-      throw error
-    }
+    await refreshSections()
+    sectionRefs.current.get(destinationId)?.refreshFields()
   }
 
   async function handleReorderSave(reordered: SectionWithFields[]) {
-    try {
-      const payload = reordered.map((s, i) => ({ id: s.id, order: i + 1 }))
-      await SectionApi.updateSections(formId, payload)
-      setSections(reordered)
-    } catch (error) {
-      setException((error as Error).message)
-    }
+    const payload = reordered.map((s, i) => ({ id: s.id, order: i + 1 }))
+    if (succeeded(await SectionApi.updateSections(formId, payload))) setSections(reordered)
   }
 
   return (

@@ -1,7 +1,7 @@
 'use client'
-import { Suspense, useState } from 'react'
 import { Auth } from '@/src/api/auth'
 import { useForm } from 'react-hook-form'
+import { Suspense, useState } from 'react'
 import { Input } from '@/src/components/ui/input'
 import { Label } from '@/src/components/ui/label'
 import { Button } from '@/src/components/ui/button'
@@ -23,10 +23,10 @@ function ResetPasswordForm() {
   const searchParams = useSearchParams()
   const token = searchParams.get('token')
 
+  const [isSuccess, setIsSuccess] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
-  const [isSuccess, setIsSuccess] = useState(false)
 
   const {
     register,
@@ -39,16 +39,11 @@ function ResetPasswordForm() {
   async function onSubmit(data: ResetPasswordFormData) {
     if (!token) return
 
-    try {
-      setServerError(null)
-      const password = data.password.trim()
+    setServerError(null)
+    const password = data.password.trim()
 
-      await Auth.resetPassword({ token, password })
-      setIsSuccess(true)
-    } catch (error) {
-      const exception = (error as Error).message
-      setServerError(exception)
-    }
+    const result = await Auth.resetPassword({ token, password })
+    result.success ? setIsSuccess(true) : setServerError(result.message)
   }
 
   return (

@@ -99,60 +99,45 @@ export function RespondForm({ hash, formId, form, sections, fields, configStatus
   }
 
   async function getExistingSubmission() {
-    try {
-      const submission = await Submission.getUserSubmission(formId)
-      if (!submission) return
+    const submission = await Submission.getUserSubmission(formId)
+    if (!submission) return
 
-      setEditingSubmissionId(submission.id)
-      setAnswers(buildAnswerMap(submission))
-    } catch (e) {
-      const exception = (e as Error).message
-      setError(exception)
-    }
+    setEditingSubmissionId(submission.id)
+    setAnswers(buildAnswerMap(submission))
   }
 
   async function handleEditResponse() {
-    try {
-      await getExistingSubmission()
-      setSubmitted(false)
-    } catch (e) {
-      const exception = (e as Error).message
-      setError(exception)
-    }
+    await getExistingSubmission()
+    setSubmitted(false)
   }
 
   async function handleSubmit() {
-    try {
-      setAttemptedSubmit(true)
-      const emptyIds = getEmptyRequiredIds(sections, fields, answers)
+    setAttemptedSubmit(true)
+    const emptyIds = getEmptyRequiredIds(sections, fields, answers)
 
-      if (emptyIds.length > 0) return
+    if (emptyIds.length > 0) return
 
-      setSubmitting(true)
-      setError(null)
+    setSubmitting(true)
+    setError(null)
 
-      const payload = Object.entries(answers).map(([fieldId, ans]) => ({
-        field_id: Number(fieldId),
-        ...(ans.value !== undefined && { value: ans.value }),
-        ...(ans.optionIds?.length && { option_ids: ans.optionIds }),
-      }))
+    const payload = Object.entries(answers).map(([fieldId, ans]) => ({
+      field_id: Number(fieldId),
+      ...(ans.value !== undefined && { value: ans.value }),
+      ...(ans.optionIds?.length && { option_ids: ans.optionIds }),
+    }))
 
-      const data = {
-        answers: payload,
-        ...(isAuthenticated && user && { respondent_id: user.id }),
-      }
-
-      editingSubmissionId
-        ? await Submission.updateSubmission(formId, editingSubmissionId, data)
-        : await Submission.submitForm(formId, data)
-
-      setSubmitted(true)
-    } catch (e) {
-      const exception = (e as Error).message
-      setError(exception)
-    } finally {
-      setSubmitting(false)
+    const data = {
+      answers: payload,
+      ...(isAuthenticated && user && { respondent_id: user.id }),
     }
+
+    const result = editingSubmissionId
+      ? await Submission.updateSubmission(formId, editingSubmissionId, data)
+      : await Submission.submitForm(formId, data)
+
+    result.success ? setSubmitted(true) : setError(result.message)
+
+    setSubmitting(false)
   }
 
   if (configStatus.auth_required && !isAuthenticated) {

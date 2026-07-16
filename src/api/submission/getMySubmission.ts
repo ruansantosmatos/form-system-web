@@ -1,20 +1,20 @@
 'use server'
 import { httpClient } from '../http-client'
 import { handleApiError } from '@/src/utils'
-import type { GetMySubmissionResponse } from '@/src/types'
+import type { ActionResult, GetMySubmissionResponse } from '@/src/types'
 
 const errors: Record<number, string> = {
   404: 'Nenhuma resposta encontrada para este formulário.',
 }
 
-export async function getMySubmission(formId: number): Promise<GetMySubmissionResponse> {
+export async function getMySubmission(formId: number): Promise<ActionResult<GetMySubmissionResponse>> {
   try {
-    const response = await httpClient<GetMySubmissionResponse>({
+    const data = await httpClient<GetMySubmissionResponse>({
       path: `/forms/${formId}/submissions/me`,
       options: { method: 'GET' },
     })
-    return response as GetMySubmissionResponse
+    return { success: true, data }
   } catch (error) {
-    handleApiError(error, errors, 'Falha ao buscar sua resposta.')
+    return handleApiError(error, errors, 'Falha ao buscar sua resposta.')
   }
 }

@@ -22,15 +22,11 @@ export default function ForgotPassword() {
   })
 
   async function onSubmit(data: ForgotPasswordFormData) {
-    try {
-      const email = data.email.trim()
-      setServerError(null)
-      await Auth.forgotPassword({ email })
-      setSentTo(email)
-    } catch (error) {
-      const exception = (error as Error).message
-      setServerError(exception)
-    }
+    const email = data.email.trim()
+    setServerError(null)
+
+    const result = await Auth.forgotPassword({ email })
+    result.success ? setSentTo(email) : setServerError(result.message)
   }
 
   return (
@@ -51,8 +47,8 @@ export default function ForgotPassword() {
             <div className="space-y-1.5">
               <h2 className="text-base font-semibold text-gray-900 sm:text-lg">Verifique seu e-mail</h2>
               <p className="text-muted-foreground text-sm">
-                Enviamos um link de redefinição de senha para <span className="font-medium text-gray-700">{sentTo}</span>. Verifique
-                também a caixa de spam.
+                Enviamos um link de redefinição de senha para{' '}
+                <span className="font-medium text-gray-700">{sentTo}</span>. Verifique também a caixa de spam.
               </p>
             </div>
             <a

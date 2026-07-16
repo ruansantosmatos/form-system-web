@@ -1,5 +1,7 @@
 export type ApiCustomOptions = Omit<RequestInit, 'headers'> & { headers?: Record<string, string> }
 
+export type ActionResult<T> = { success: true; data: T } | { success: false; message: string }
+
 export type ApiRequestOptions = {
   path: string
   options?: ApiCustomOptions

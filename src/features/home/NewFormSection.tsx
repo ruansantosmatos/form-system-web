@@ -14,17 +14,20 @@ export function NewFormSection({ onError, onSuccess }: NewFormSectionProps) {
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
 
+  function handleCreateSuccess() {
+    setOpen(false)
+    onSuccess()
+  }
+
   function onSubmit(data: CreateFormValues) {
-    startTransition(async () => {
-      try {
-        await Form.createForm(data)
-        setOpen(false)
-        onSuccess()
-      } catch (error) {
-        const exception = (error as Error).message
-        onError(exception)
-      }
+    startTransition(() => {
+      createForm(data)
     })
+  }
+
+  async function createForm(data: CreateFormValues) {
+    const result = await Form.createForm(data)
+    result.success ? handleCreateSuccess() : onError(result.message)
   }
 
   return (

@@ -8,10 +8,11 @@ export async function getUserSubmission(formId: number): Promise<SubmissionDetai
   const { access_token } = await getSessionInfo()
   if (!access_token) return null
 
-  try {
-    const mySubmission = await getMySubmission(formId)
-    return await getSubmission(formId, mySubmission.id)
-  } catch {
-    return null
-  }
+  const mySubmissionResult = await getMySubmission(formId)
+  if (!mySubmissionResult.success) return null
+
+  const submissionResult = await getSubmission(formId, mySubmissionResult.data.id)
+  if (!submissionResult.success) return null
+
+  return submissionResult.data
 }

@@ -1,7 +1,9 @@
+import type { Metadata } from 'next'
 import { LegalDocumentLayout } from '@/src/components'
 
-export const metadata = {
-  title: 'Termos de Uso | FormSystem',
+export const metadata: Metadata = {
+  title: 'Termos de Uso',
+  description: 'Termos de Uso da plataforma FormSystem.',
 }
 
 export default function Terms() {

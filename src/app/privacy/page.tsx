@@ -1,7 +1,9 @@
+import type { Metadata } from 'next'
 import { LegalDocumentLayout } from '@/src/components'
 
-export const metadata = {
-  title: 'Política de Privacidade | FormSystem',
+export const metadata: Metadata = {
+  title: 'Política de Privacidade',
+  description: 'Política de Privacidade da plataforma FormSystem.',
 }
 
 export default function Privacy() {

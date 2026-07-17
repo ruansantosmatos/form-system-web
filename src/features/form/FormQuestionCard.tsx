@@ -4,8 +4,7 @@ import { useAutoSave } from '@/src/hooks'
 import { OptionsEditor } from './OptionsEditor'
 import { useSortable } from '@dnd-kit/sortable'
 import { Switch } from '@/src/components/ui/switch'
-import { FieldTypePreview } from './FieldTypePreview'
-import { AutoResizeTextarea } from '@/src/components'
+import { AutoResizeTextarea, FieldInput } from '@/src/components'
 import { Fragment, useEffect, useMemo, useReducer, useState } from 'react'
 import { ChevronDown, Copy, GripVertical, Image, Trash2 } from 'lucide-react'
 import type { CreateFieldOptionData, FieldCategory, FieldOption } from '@/src/types'
@@ -161,7 +160,7 @@ export function FormQuestionCard({
               onUpdateOption={onUpdateOption}
             />
           ) : (
-            <FieldTypePreview typeName={selectedType?.name} />
+            <FieldInput typeName={selectedType?.name} />
           )}
         </div>
         <div className="mt-3 flex items-center justify-end gap-1">

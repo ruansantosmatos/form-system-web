@@ -246,8 +246,8 @@ export function FormPageContent({
           onError={setException}
           onAddSection={handleAddSection}
           onAddQuestion={handleAddQuestion}
-          onReorder={sections.length > 1 ? () => setReorderOpen(true) : undefined}
-          onMergeSections={sections.length > 1 ? () => setMergeOpen(true) : undefined}
+          onReorder={() => setReorderOpen(true)}
+          onMergeSections={() => setMergeOpen(true)}
         />
         <div className="space-y-4">
           {sections.map((section, index) => (

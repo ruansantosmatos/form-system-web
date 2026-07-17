@@ -209,6 +209,7 @@ export function RespondForm({ hash, formId, form, sections, fields, configStatus
           <button
             type="button"
             onClick={handleClear}
+            disabled={submitting || !!effectiveBlockMessage}
             className="text-muted-foreground hover:text-foreground cursor-pointer text-sm transition-colors"
           >
             Limpar formulário

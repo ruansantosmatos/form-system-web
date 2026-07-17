@@ -1,5 +1,5 @@
 import type { SectionField, FormField, FieldOption } from '@/src/types'
-import { FieldTypePreview } from '@/src/features/form/FieldTypePreview'
+import { FieldInput } from '@/src/components'
 
 export function QuestionCard({
   field,
@@ -16,7 +16,7 @@ export function QuestionCard({
         {field.label}
         {field.required && <span className="ml-0.5 text-red-500">*</span>}
       </p>
-      <FieldTypePreview typeName={typeName} options={options} />
+      <FieldInput typeName={typeName} options={options} />
     </div>
   )
 }

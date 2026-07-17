@@ -62,14 +62,9 @@ export function MergeSectionsDialog({ open, sections, onOpenChange, onMerge }: M
   async function handleMerge() {
     if (!canMerge) return
     setMerging(true)
-    try {
-      await onMerge(source!.id, destination!.id)
-      handleOpenChange(false)
-    } catch {
-      // error is surfaced by the parent via the exception banner
-    } finally {
-      setMerging(false)
-    }
+    await onMerge(source!.id, destination!.id)
+    handleOpenChange(false)
+    setMerging(false)
   }
 
   return (
@@ -94,8 +89,8 @@ export function MergeSectionsDialog({ open, sections, onOpenChange, onMerge }: M
               <SelectContent>
                 {sections.map((section, index) => (
                   <SelectItem key={section.id} value={section.id.toString()}>
-                    <span className="flex-1">{sectionName(section, index)}</span>
-                    <span className="text-muted-foreground ml-2 text-xs">{fieldCount(section)}</span>
+                    <span className="min-w-0 flex-1 truncate">{sectionName(section, index)}</span>
+                    <span className="text-muted-foreground ml-2 shrink-0 text-xs">{fieldCount(section)}</span>
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -123,8 +118,8 @@ export function MergeSectionsDialog({ open, sections, onOpenChange, onMerge }: M
                   .filter(({ section }) => section.id !== sourceId)
                   .map(({ section, index }) => (
                     <SelectItem key={section.id} value={section.id.toString()}>
-                      <span className="flex-1">{sectionName(section, index)}</span>
-                      <span className="text-muted-foreground ml-2 text-xs">{fieldCount(section)}</span>
+                      <span className="min-w-0 flex-1 truncate">{sectionName(section, index)}</span>
+                      <span className="text-muted-foreground ml-2 shrink-0 text-xs">{fieldCount(section)}</span>
                     </SelectItem>
                   ))}
               </SelectContent>

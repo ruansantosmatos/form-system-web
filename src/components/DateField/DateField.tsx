@@ -9,7 +9,7 @@ export function DateField({ value, readOnly = false, onChange }: FieldValueProps
       value={value}
       disabled={readOnly}
       onChange={e => onChange?.(e.target.value)}
-      className="w-fit cursor-pointer rounded-md border-gray-300 text-sm"
+      className="w-full sm:w-fit cursor-pointer rounded-md border-gray-300 text-sm"
     />
   )
 }

@@ -3,6 +3,7 @@ import { Fragment } from 'react'
 import { Form } from '@/src/api/form'
 import { Field } from '@/src/api/field'
 import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
 import { Section } from '@/src/api/section'
 import { Publication } from '@/src/api/publication'
 import { Button } from '@/src/components/ui/button'
@@ -12,6 +13,10 @@ import { ArrowLeft, Globe, TriangleAlert } from 'lucide-react'
 import { QuestionCard } from '@/src/features/preview/QuestionCard'
 import { SectionHeader } from '@/src/features/preview/SectionHeader'
 import type { FormField, FieldOption, SectionField } from '@/src/types'
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+}
 
 type Props = { searchParams: Promise<{ id?: string }> }
 

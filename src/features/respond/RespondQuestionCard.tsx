@@ -1,6 +1,6 @@
 'use client'
 import type { PublicField } from '@/src/types'
-import { RespondFieldInput } from './RespondFieldInput'
+import { FieldInput } from '@/src/components'
 
 interface RespondQuestionCardProps {
   field: PublicField
@@ -17,7 +17,7 @@ export function RespondQuestionCard({ field, value, optionIds, hasError, onChang
         {field.label}
         {field.required && <span className="ml-0.5 text-red-500">*</span>}
       </p>
-      <RespondFieldInput
+      <FieldInput
         value={value}
         options={field.options}
         typeName={field.type}

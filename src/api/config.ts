@@ -1,1 +1,1 @@
-export const BASE_URL = process.env.API_INTERNAL_URL!
+export const BASE_URL = process.env.API_URL!

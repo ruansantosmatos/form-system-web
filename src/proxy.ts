@@ -3,16 +3,15 @@ import { RefreshTokenBody } from './types/api'
 import { NextRequest, NextResponse } from 'next/server'
 import { parseSetCookie } from './utils/parse-set-cookie'
 
-// Rotas que usuários autenticados não devem acessar (redirecionam para /home)
 const GUEST_ONLY_ROUTES = ['/login', '/register', '/forgot', '/reset']
 
-// Rotas acessíveis por todos (autenticados ou não)
 const OPEN_ROUTES = ['/form/respond', '/terms', '/privacy']
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
+
   const isGuestOnly = GUEST_ONLY_ROUTES.some(route => pathname.startsWith(route))
-  const isOpenRoute = OPEN_ROUTES.some(route => pathname.startsWith(route))
+  const isOpenRoute = pathname === '/' || OPEN_ROUTES.some(route => pathname.startsWith(route))
   const isPublicRoute = isGuestOnly || isOpenRoute
 
   const access_token = request.cookies.get('access_token')?.value
@@ -59,5 +58,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
 }

@@ -2,6 +2,7 @@
 import { Auth } from '@/src/api/auth'
 import { useState, useEffect } from 'react'
 import type { SessionUser } from '@/src/types'
+import { getUserFromCookies } from '@/src/utils/get-user-from-cookies'
 
 export function useUser() {
   const [user, setUser] = useState<SessionUser | null>(null)
@@ -10,8 +11,9 @@ export function useUser() {
   useEffect(() => { getUser() }, [])
 
   async function getUser() {
-    const result = await Auth.getMe()
-    setUser(result.success ? result.data : null)
+    await Auth.getMe()
+    const user = await getUserFromCookies()
+    setUser(user)
     setIsLoading(false)
   }
 

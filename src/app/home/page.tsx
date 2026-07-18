@@ -1,6 +1,5 @@
 'use client'
 import { Form } from '@/src/api/form'
-import { useUser } from '@/src/hooks'
 import { useState, useEffect } from 'react'
 import { Blocks, X, TriangleAlert } from 'lucide-react'
 import { FormSearchBar } from '@/src/features/home/FormSearchBar'
@@ -13,7 +12,6 @@ import { RecentFormsSection } from '@/src/features/home/RecentFormsSection'
 import { Alert, AlertTitle, AlertDescription } from '@/src/components/ui/alert'
 
 export default function Home() {
-  const { user } = useUser()
   const [isLoading, setIsLoading] = useState(true)
   const [forms, setForms] = useState<FormType[]>([])
   const [isLoadingMore, setIsLoadingMore] = useState(false)
@@ -77,7 +75,7 @@ export default function Home() {
           <FormSearchBar />
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-          <AccountPopover user={user} />
+          <AccountPopover />
         </div>
       </header>
       {isLoading && <LinearProgress />}

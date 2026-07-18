@@ -5,11 +5,11 @@ import type { FieldValueProps } from '@/src/types'
 export function DateTimeField({ value, readOnly = false, onChange }: FieldValueProps) {
   return (
     <Input
-      type="datetime-local"
       value={value}
       disabled={readOnly}
+      type="datetime-local"
       onChange={e => onChange?.(e.target.value)}
-      className="w-fit cursor-pointer rounded-md border-gray-300 text-sm"
+      className="w-full sm:w-fit cursor-pointer rounded-md border-gray-300 text-sm"
     />
   )
 }

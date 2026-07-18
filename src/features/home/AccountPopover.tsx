@@ -1,17 +1,13 @@
 'use client'
 import { useState } from 'react'
-import { useSignOut } from '@/src/hooks'
 import { LogOut, X } from 'lucide-react'
-import type { SessionUser } from '@/src/types'
+import { useSignOut, useUser } from '@/src/hooks'
 import { Avatar, AvatarFallback } from '@/src/components/ui/avatar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/src/components/ui/popover'
 
-interface AccountPopoverProps {
-  user: SessionUser | null
-}
-
-export function AccountPopover({ user }: AccountPopoverProps) {
+export function AccountPopover() {
   const [open, setOpen] = useState(false)
+  const { user } = useUser()
   const { signOut, isLoading } = useSignOut()
   const fallback = user?.name?.[0]?.toUpperCase() ?? '?'
 

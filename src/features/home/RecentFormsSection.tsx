@@ -288,7 +288,7 @@ export function RecentFormsSection({
                 >
                   <div className="relative">
                     <FormThumbnail />
-                    <div className="absolute top-1.5 right-1.5 opacity-100 transition-opacity duration-150 lg:opacity-0 lg:group-hover:opacity-100">
+                    <div className="absolute top-1.5 right-1.5 opacity-100">
                       <FormActionsMenu
                         triggerClassName="flex cursor-pointer items-center justify-center rounded-sm bg-black/40 p-1 text-white backdrop-blur-sm transition-colors hover:bg-black/60"
                         onEdit={event => handleEditClick(form, event)}

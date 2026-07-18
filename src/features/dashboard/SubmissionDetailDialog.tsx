@@ -5,7 +5,8 @@ import { Button } from '@/src/components/ui/button'
 import { Skeleton } from '@/src/components/ui/skeleton'
 import { Submission } from '@/src/api/submission'
 import { Avatar, AvatarFallback } from '@/src/components/ui/avatar'
-import type { SubmissionAnswer, SubmissionRespondent, SubmissionDetailResult } from '@/src/types'
+import { OTHER_OPTION_VALUE } from '@/src/utils/other-option-const'
+import type { SubmissionAnswer, SubmissionAnswerOption, SubmissionRespondent, SubmissionDetailResult } from '@/src/types'
 import {
   Dialog,
   DialogContent,
@@ -43,6 +44,12 @@ function formatDate(date: Date | string): string {
   })
 }
 
+function optionLabel(opt: SubmissionAnswerOption, value: string | null): string {
+  if (opt.value !== OTHER_OPTION_VALUE) return opt.label
+  const otherText = value?.trim()
+  return otherText ? `Outro: ${otherText}` : opt.label
+}
+
 function AnswerBlock({ answer }: { answer: SubmissionAnswer }) {
   const hasOptions = answer.options.length > 0
   const hasValue = answer.value !== null && answer.value.trim() !== ''
@@ -57,7 +64,7 @@ function AnswerBlock({ answer }: { answer: SubmissionAnswer }) {
               key={opt.option_id}
               className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700"
             >
-              {opt.label}
+              {optionLabel(opt, answer.value)}
             </span>
           ))}
         </div>

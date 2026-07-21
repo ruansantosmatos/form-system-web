@@ -280,6 +280,7 @@ export function FormPageContent({
                   <FormQuestionCard
                     key={field.id}
                     id={field.id}
+                    formId={formId}
                     onError={setException}
                     initialLabel={field.label}
                     initialRequired={field.required}

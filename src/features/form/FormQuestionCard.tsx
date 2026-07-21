@@ -4,8 +4,8 @@ import { useAutoSave } from '@/src/hooks'
 import { OptionsEditor } from './OptionsEditor'
 import { useSortable } from '@dnd-kit/sortable'
 import { Switch } from '@/src/components/ui/switch'
-import { AutoResizeTextarea, FieldInput } from '@/src/components'
-import { Fragment, useEffect, useMemo, useReducer, useState } from 'react'
+import { AutoResizeTextarea, FieldImage, FieldInput, type FieldImageHandle } from '@/src/components'
+import { Fragment, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { ChevronDown, Copy, GripVertical, Image, Trash2 } from 'lucide-react'
 import type { CreateFieldOptionData, FieldCategory, FieldOption } from '@/src/types'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
@@ -27,6 +27,7 @@ export type FieldValues = {
 
 interface FormQuestionCardProps {
   id: number
+  formId: number
   initialLabel?: string
   initialTypeId?: string
   onDelete?: () => void
@@ -43,6 +44,7 @@ interface FormQuestionCardProps {
 
 export function FormQuestionCard({
   id,
+  formId,
   fieldCategories,
   initialLabel = 'Pergunta',
   initialTypeId,
@@ -59,6 +61,7 @@ export function FormQuestionCard({
   const [fieldOptions, setFieldOptions] = useState<FieldOption[]>([])
   const { saveStatus, scheduleUpdate } = useAutoSave<FieldValues>({ onError })
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
+  const fieldImageRef = useRef<FieldImageHandle>(null)
 
   const [{ label, required, typeId }, dispatch] = useReducer(
     (prev: FieldValues, patch: Partial<FieldValues>) => ({ ...prev, ...patch }),
@@ -162,6 +165,12 @@ export function FormQuestionCard({
           ) : (
             <FieldInput typeName={selectedType?.name} />
           )}
+          <FieldImage 
+            fieldId={id} 
+            formId={formId} 
+            onError={onError} 
+            ref={fieldImageRef} 
+          />
         </div>
         <div className="mt-3 flex items-center justify-end gap-1">
           {saveStatus !== 'idle' && (
@@ -169,6 +178,18 @@ export function FormQuestionCard({
               {saveStatus === 'saving' ? 'Salvando…' : 'Alterações Salvas'}
             </p>
           )}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => fieldImageRef.current?.openFileDialog()}
+                className="text-muted-foreground hover:text-foreground flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors hover:bg-gray-100"
+              >
+                <Image className="size-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">Adicionar imagem</TooltipContent>
+          </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <button

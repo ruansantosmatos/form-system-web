@@ -8,6 +8,9 @@ import { deleteFieldOption } from './deleteFieldOption'
 import { updateFieldOption } from './updateFieldOption'
 import { getFieldCategories } from './getCategories'
 import { getFieldsByFormId } from './getByFormId'
+import { getFieldImage } from './getImage'
+import { createFieldImage } from './createImage'
+import { deleteFieldImage } from './deleteImage'
 
 export const Field = {
   cloneField,
@@ -20,4 +23,7 @@ export const Field = {
   updateFieldOption,
   getFieldsByFormId,
   getFieldCategories,
+  getFieldImage,
+  createFieldImage,
+  deleteFieldImage,
 }

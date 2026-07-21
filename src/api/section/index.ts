@@ -13,6 +13,9 @@ import { getFieldOptions } from './getFieldOptions'
 import { updateSections } from './update'
 import { updateFields } from './updateFields'
 import { updateFieldOption } from './updateFieldOption'
+import { getSectionImage } from './getImage'
+import { createSectionImage } from './createImage'
+import { deleteSectionImage } from './deleteImage'
 
 export const Section = {
   cloneSection,
@@ -30,4 +33,7 @@ export const Section = {
   updateSections,
   updateFields,
   updateFieldOption,
+  getSectionImage,
+  createSectionImage,
+  deleteSectionImage,
 }

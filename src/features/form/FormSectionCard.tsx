@@ -2,11 +2,11 @@
 import { useAutoSave } from '@/src/hooks'
 import { toPromise } from '@/src/utils/to-promise'
 import { Button } from '@/src/components/ui/button'
-import { AutoResizeTextarea } from '@/src/components'
 import { Section as SectionApi } from '@/src/api/section'
-import { CirclePlus, Copy, MoreVertical, Trash2 } from 'lucide-react'
+import { AutoResizeTextarea, SectionImage, type SectionImageHandle } from '@/src/components'
+import { CirclePlus, Copy, ImagePlus, MoreVertical, Trash2 } from 'lucide-react'
 import { FormQuestionCard, type FieldValues } from './FormQuestionCard'
-import { useState, useEffect, useImperativeHandle, type Ref } from 'react'
+import { useState, useEffect, useRef, useImperativeHandle, type Ref } from 'react'
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { restrictToVerticalAxis, restrictToWindowEdges } from '@dnd-kit/modifiers'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip'
@@ -72,6 +72,7 @@ export function FormSectionCard({
 
   const [questions, setQuestions] = useState<QuestionEntry[]>(() => section.fields.map(toQuestionEntry))
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const sectionImageRef = useRef<SectionImageHandle>(null)
 
   const { saveStatus, scheduleUpdate } = useAutoSave<typeof values>({ onError })
 
@@ -230,6 +231,12 @@ export function FormSectionCard({
             placeholder="Sem descrição"
             className="text-muted-foreground mt-3 border-b border-b-gray-400 pb-1 text-sm transition-colors outline-none focus:border-b-gray-400"
           />
+          <SectionImage 
+            formId={formId} 
+            onError={onError} 
+            ref={sectionImageRef} 
+            sectionId={section.id} 
+          />
           <div className="mt-3 flex items-center justify-between">
             {saveStatus !== 'idle' && (
               <p className="text-muted-foreground text-xs">
@@ -237,6 +244,18 @@ export function FormSectionCard({
               </p>
             )}
             <div className="flex w-full items-center justify-end gap-1">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => sectionImageRef.current?.openFileDialog()}
+                    className="text-muted-foreground hover:text-foreground flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors hover:bg-gray-100"
+                  >
+                    <ImagePlus className="size-4" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">Adicionar imagem</TooltipContent>
+              </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button

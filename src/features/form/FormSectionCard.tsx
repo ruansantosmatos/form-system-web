@@ -308,6 +308,7 @@ export function FormSectionCard({
                 <FormQuestionCard
                   key={q.key}
                   id={q.key}
+                  formId={formId}
                   onError={onError}
                   initialLabel={q.initialLabel}
                   initialTypeId={q.initialTypeId}

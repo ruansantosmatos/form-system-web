@@ -37,10 +37,10 @@ O projeto segue um fluxo baseado em duas branches principais:
 
 Para contribuir, crie sua branch a partir de `develop` usando o prefixo que corresponde ao tipo de mudança:
 
-| Prefixo | Uso |
-| --- | --- |
-| `feat/<nome>` | Nova funcionalidade |
-| `fix/<nome>` | Correção de bug |
+| Prefixo           | Uso                                      |
+| ----------------- | ---------------------------------------- |
+| `feat/<nome>`     | Nova funcionalidade                      |
+| `fix/<nome>`      | Correção de bug                          |
 | `refactor/<nome>` | Refatoração sem mudança de comportamento |
 
 Exemplo:
@@ -61,15 +61,15 @@ Os commits seguem o formato do [Conventional Commits](https://www.conventionalco
 <emoji> <tipo>(<escopo opcional>): <descrição no imperativo>
 ```
 
-| Emoji | Tipo | Quando usar |
-| --- | --- | --- |
-| 🆕 | `feat` | Nova funcionalidade |
-| 🐛 | `fix` | Correção de bug |
-| 🔧 | `refactor` | Refatoração de código existente, sem alterar comportamento |
-| 🎨 | `style` | Ajustes visuais/estilo que não alteram lógica |
-| ⚙️ | `chore` / `ci` | Configuração de projeto, build, pipelines e tarefas de manutenção |
-| 📝 | `docs` | Alterações em documentação |
-| ✅ | `test` | Inclusão ou ajuste de testes |
+| Emoji | Tipo           | Quando usar                                                       |
+| ----- | -------------- | ----------------------------------------------------------------- |
+| 🆕    | `feat`         | Nova funcionalidade                                               |
+| 🐛    | `fix`          | Correção de bug                                                   |
+| 🔧    | `refactor`     | Refatoração de código existente, sem alterar comportamento        |
+| 🎨    | `style`        | Ajustes visuais/estilo que não alteram lógica                     |
+| ⚙️    | `chore` / `ci` | Configuração de projeto, build, pipelines e tarefas de manutenção |
+| 📝    | `docs`         | Alterações em documentação                                        |
+| ✅    | `test`         | Inclusão ou ajuste de testes                                      |
 
 O `<escopo opcional>` indica a área afetada e segue os módulos do projeto, como `form`, `section`, `field`, `auth`, `account`, `dashboard`, `respond`, `publication`, `api`, `home`, entre outros. Exemplos reais do histórico do projeto:
 

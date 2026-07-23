@@ -35,9 +35,15 @@ export function AccountPopover() {
             <AvatarFallback className="bg-indigo-600 text-2xl font-semibold text-white">{fallback}</AvatarFallback>
           </Avatar>
           <p className="text-lg font-medium">{user ? `Olá, ${user.name}!` : 'Olá!'}</p>
+          <a
+            href="/account"
+            className="border-border text-muted-foreground inline-flex cursor-pointer items-center justify-center rounded-full border px-4 py-1 text-xs font-medium transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:border-indigo-900 dark:hover:bg-indigo-950/20 dark:hover:text-indigo-400"
+          >
+            Gerenciar conta
+          </a>
         </div>
         <div className="border-t" />
-        <div className="p-3">
+        <div className="space-y-2 p-3">
           <button
             type="button"
             onClick={signOut}

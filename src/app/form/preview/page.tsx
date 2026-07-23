@@ -91,7 +91,7 @@ export default async function FormPreviewPage({ searchParams }: Props) {
             .sort((a, b) => a.order - b.order)
             .map(section => (
               <Fragment key={section.id}>
-                <SectionHeader section={section} />
+                <SectionHeader section={section} formId={formId} />
                 {section.fields
                   .slice()
                   .sort((a, b) => a.order - b.order)
@@ -99,6 +99,7 @@ export default async function FormPreviewPage({ searchParams }: Props) {
                     <QuestionCard
                       key={`s-${field.id}`}
                       field={field}
+                      formId={formId}
                       typeName={typeMap[field.type_id]}
                       options={optionsMap[field.id]}
                     />
@@ -111,6 +112,7 @@ export default async function FormPreviewPage({ searchParams }: Props) {
             .map(field => (
               <QuestionCard
                 field={field}
+                formId={formId}
                 key={`f-${field.id}`}
                 typeName={typeMap[field.type_id]}
                 options={optionsMap[field.id]}

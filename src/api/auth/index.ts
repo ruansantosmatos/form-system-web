@@ -4,6 +4,7 @@ import { login } from './login'
 import { logout } from './logout'
 import { register } from './register'
 import { resetPassword } from './resetPassword'
+import { verifyTwoFactor } from './verifyTwoFactor'
 
 export const Auth = {
   forgotPassword,
@@ -12,4 +13,5 @@ export const Auth = {
   logout,
   register,
   resetPassword,
+  verifyTwoFactor,
 }

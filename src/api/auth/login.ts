@@ -12,6 +12,10 @@ export async function login({ email, password, remember_me }: LoginData): Promis
     const data = await httpClient<LoginResponse>({ path, options })
     return { success: true, data }
   } catch (error) {
-    return handleApiError(error, { 400: 'Email ou senha inválidos.' }, 'Falha ao realizar login.')
+    return handleApiError(
+      error,
+      { 400: 'Email ou senha inválidos.', 429: 'Muitas tentativas. Aguarde um minuto e tente novamente.' },
+      'Falha ao realizar login.',
+    )
   }
 }

@@ -4,13 +4,20 @@ export type LoginData = {
   remember_me?: boolean
 }
 
-export type LoginResponse = {
+export type LoginSuccessResponse = {
   session: {
-    session_id: string
+    session_id: number
   }
-  user: {
-    id: string
-    email: string
-    name: string
-  }
+}
+
+export type LoginChallengeResponse = {
+  requires_2fa: true
+  challenge_token: string
+}
+
+export type LoginResponse = LoginSuccessResponse | LoginChallengeResponse
+
+export type VerifyTwoFactorData = {
+  challenge_token: string
+  code: string
 }

@@ -6,6 +6,7 @@ export function handleApiError(
   messages: Record<number, string>,
   fallback: string,
 ): ActionResult<never> {
-  const message = error instanceof ApiRequestError ? messages[error.status] : undefined
-  return { success: false, message: message ?? fallback }
+  const statusCode = error instanceof ApiRequestError ? error.status : undefined
+  const message = statusCode !== undefined ? messages[statusCode] : undefined
+  return { success: false, message: message ?? fallback, statusCode }
 }

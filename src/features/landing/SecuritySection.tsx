@@ -1,4 +1,4 @@
-import { Lock, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { Lock, ShieldCheck, Smartphone, TriangleAlert } from 'lucide-react'
 
 const POINTS = [
   {
@@ -10,6 +10,12 @@ const POINTS = [
     icon: Lock,
     title: 'Sessões protegidas',
     description: 'Cookies de autenticação com atributo HttpOnly, reduzindo o risco de acesso indevido pelo navegador.',
+  },
+  {
+    icon: Smartphone,
+    title: 'Autenticação em duas etapas',
+    description:
+      'Ative o 2FA nas configurações da conta e use apps como Google Authenticator, Authy ou Microsoft Authenticator para confirmar o login.',
   },
   {
     icon: TriangleAlert,
@@ -28,7 +34,7 @@ export function SecuritySection() {
             Segurança e privacidade não são um extra — fazem parte de como o FormSystem foi construído.
           </p>
         </div>
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {POINTS.map(({ icon: Icon, title, description }) => (
             <div key={title} className="rounded-xl border bg-white p-6 shadow-sm">
               <div className="flex size-12 items-center justify-center rounded-full bg-indigo-50">

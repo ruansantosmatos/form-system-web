@@ -168,11 +168,12 @@ export function RespondForm({ hash, formId, form, sections, fields, configStatus
         )}
         {sections.slice().map(section => (
           <Fragment key={section.id}>
-            <SectionHeader section={section} />
+            <SectionHeader section={section} formId={formId} />
             {section.fields.slice().map(field => (
               <RespondQuestionCard
                 key={field.id}
                 field={field}
+                formId={formId}
                 value={answers[field.id]?.value}
                 hasError={errorFieldIds.has(field.id)}
                 optionIds={answers[field.id]?.optionIds}
@@ -185,6 +186,7 @@ export function RespondForm({ hash, formId, form, sections, fields, configStatus
           <RespondQuestionCard
             key={field.id}
             field={field}
+            formId={formId}
             value={answers[field.id]?.value}
             hasError={errorFieldIds.has(field.id)}
             optionIds={answers[field.id]?.optionIds}

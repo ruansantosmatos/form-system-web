@@ -1,14 +1,16 @@
 import type { SectionField, FormField, FieldOption } from '@/src/types'
-import { FieldInput } from '@/src/components'
+import { FieldInput, FieldImageView } from '@/src/components'
 
 export function QuestionCard({
   field,
   typeName,
   options,
+  formId,
 }: {
   field: SectionField | FormField
   typeName?: string
   options?: FieldOption[]
+  formId: number
 }) {
   return (
     <div className="rounded-lg bg-white px-6 py-5 shadow-sm sm:px-8 sm:py-6">
@@ -17,6 +19,7 @@ export function QuestionCard({
         {field.required && <span className="ml-0.5 text-red-500">*</span>}
       </p>
       <FieldInput typeName={typeName} options={options} />
+      <FieldImageView formId={formId} fieldId={field.id} />
     </div>
   )
 }

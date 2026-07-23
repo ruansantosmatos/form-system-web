@@ -1,7 +1,8 @@
 'use client'
+import Link from 'next/link'
 import { Form } from '@/src/api/form'
 import { useState, useEffect } from 'react'
-import { Blocks, X, TriangleAlert } from 'lucide-react'
+import { X, TriangleAlert, ClipboardList } from 'lucide-react'
 import { FormSearchBar } from '@/src/features/home/FormSearchBar'
 import { AccountPopover } from '@/src/features/home/AccountPopover'
 import { NewFormSection } from '@/src/features/home/NewFormSection'
@@ -65,12 +66,14 @@ export default function Home() {
   return (
     <>
       <header className="bg-background flex h-14 w-full items-center justify-between border-b px-2 shadow-sm sm:h-16 sm:px-4">
-        <div className="flex shrink-0 items-center gap-1 pl-2 sm:gap-2 sm:pl-0">
+        <Link href="/" className="flex shrink-0 items-center gap-1 pl-2 sm:gap-2 sm:pl-0">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <Blocks className="size-5 shrink-0 text-indigo-500 sm:size-6" />
+            <div className="rounded-lg bg-indigo-600 p-1.5 text-white sm:rounded-xl sm:p-2">
+              <ClipboardList className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+            </div>
             <span className="hidden text-sm font-semibold tracking-tight sm:inline sm:text-base">Formulários</span>
           </div>
-        </div>
+        </Link>
         <div className="mx-3 flex max-w-xs flex-1 sm:mx-6 sm:max-w-lg lg:mx-8">
           <FormSearchBar />
         </div>

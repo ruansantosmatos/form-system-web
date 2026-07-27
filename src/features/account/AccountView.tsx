@@ -1,19 +1,33 @@
 'use client'
 import Link from 'next/link'
-import type { AccountSettings } from '@/src/types'
-import { useAccountSettings } from '@/src/hooks'
+import { useAccountSettings, useAiProviders } from '@/src/hooks'
 import { ArrowLeft, TriangleAlert } from 'lucide-react'
 import { Skeleton } from '@/src/components/ui/skeleton'
 import { TwoFactorCard } from '@/src/features/account/TwoFactorCard'
 import { AccountPopover } from '@/src/features/home/AccountPopover'
+import { AiProviderCard } from '@/src/features/account/AiProviderCard'
 import { RecoveryEmailCard } from '@/src/features/account/RecoveryEmailCard'
+import type { AccountSettings, AiProviderCatalogItem } from '@/src/types'
 
 interface AccountViewProps {
   initialSettings: AccountSettings | null
+  initialProviders: AiProviderCatalogItem[] | null
 }
 
-export function AccountView({ initialSettings }: AccountViewProps) {
-  const { settings, isLoading, error, refetch } = useAccountSettings(initialSettings)
+export function AccountView({ initialSettings, initialProviders }: AccountViewProps) {
+  const { 
+    settings, 
+    isLoading, 
+    error, 
+    refetch 
+  } = useAccountSettings(initialSettings)
+  
+  const {
+    providers,
+    isLoading: isLoadingProviders,
+    error: providersError,
+    refetch: refetchProviders,
+  } = useAiProviders(initialProviders)
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden">
@@ -46,6 +60,19 @@ export function AccountView({ initialSettings }: AccountViewProps) {
               </button>
             </div>
           )}
+          {providersError && (
+            <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-red-500" />
+              <p className="flex-1 text-sm text-red-700">{providersError}</p>
+              <button
+                type="button"
+                onClick={refetchProviders}
+                className="cursor-pointer text-sm font-medium text-red-600 hover:text-red-700 hover:underline"
+              >
+                Tentar novamente
+              </button>
+            </div>
+          )}
           {isLoading ? (
             <div className="space-y-4">
               <Skeleton className="h-32 w-full rounded-lg" />
@@ -63,6 +90,22 @@ export function AccountView({ initialSettings }: AccountViewProps) {
               </div>
             </section>
           ) : null}
+          <section className="space-y-4">
+            <div>
+              <h2 className="text-base font-semibold text-gray-900">Inteligência artificial</h2>
+              <p className="text-muted-foreground text-sm">
+                Conecte sua própria chave de API e escolha o modelo usado nos recursos de IA.
+              </p>
+            </div>
+            {isLoadingProviders ? (
+              <Skeleton className="h-64 w-full rounded-lg" />
+            ) : (
+              <AiProviderCard 
+                providers={providers} 
+                onChange={refetchProviders} 
+              />
+            )}
+          </section>
         </div>
       </main>
     </div>

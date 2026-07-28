@@ -41,16 +41,9 @@ function LoginForm() {
       subtitle={step === 'twofactor' ? 'Confirme sua identidade para continuar' : 'Entre na sua conta para continuar'}
     >
       {step === 'twofactor' && challengeToken ? (
-        <TwoFactorChallengeForm 
-          onBack={handleBack} 
-          onExpire={handleExpire} 
-          challengeToken={challengeToken} 
-        />
+        <TwoFactorChallengeForm onBack={handleBack} onExpire={handleExpire} challengeToken={challengeToken} />
       ) : (
-        <CredentialsForm 
-          initialError={bounceNotice} 
-          onChallenge={handleChallenge} 
-        />
+        <CredentialsForm initialError={bounceNotice} onChallenge={handleChallenge} />
       )}
     </AuthLayout>
   )

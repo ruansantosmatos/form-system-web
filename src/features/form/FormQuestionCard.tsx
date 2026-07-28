@@ -165,12 +165,7 @@ export function FormQuestionCard({
           ) : (
             <FieldInput typeName={selectedType?.name} />
           )}
-          <FieldImage 
-            fieldId={id} 
-            formId={formId} 
-            onError={onError} 
-            ref={fieldImageRef} 
-          />
+          <FieldImage fieldId={id} formId={formId} onError={onError} ref={fieldImageRef} />
         </div>
         <div className="mt-3 flex items-center justify-end gap-1">
           {saveStatus !== 'idle' && (

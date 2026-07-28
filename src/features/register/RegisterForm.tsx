@@ -136,10 +136,7 @@ export function RegisterForm() {
         <span className="text-muted-foreground text-xs whitespace-nowrap">ou continue com</span>
         <div className="bg-border h-px flex-1" aria-hidden="true" />
       </div>
-      <SocialAuthButtons 
-        redirect={redirect} 
-        label="Registro com redes sociais" 
-      />
+      <SocialAuthButtons redirect={redirect} label="Registro com redes sociais" />
     </AuthCard>
   )
 }

@@ -46,11 +46,7 @@ export function TwoFactorCard({ settings, onChange }: TwoFactorCardProps) {
           )}
         </SettingRow>
       </SectionCard>
-      <TwoFactorSetupDialog 
-        open={setupOpen} 
-        onSuccess={onChange} 
-        onOpenChange={setSetupOpen} 
-      />
+      <TwoFactorSetupDialog open={setupOpen} onSuccess={onChange} onOpenChange={setSetupOpen} />
       <DisableTwoFactorDialog
         open={disableOpen}
         onOpenChange={setDisableOpen}

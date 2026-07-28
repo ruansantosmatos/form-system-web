@@ -14,10 +14,7 @@ export function RevealOnScroll({ children, className }: RevealOnScrollProps) {
   return (
     <div
       ref={ref}
-      className={cn(
-        isInView ? 'animate-in fade-in-0 slide-in-from-bottom-4 duration-700' : 'opacity-0',
-        className,
-      )}
+      className={cn(isInView ? 'animate-in fade-in-0 slide-in-from-bottom-4 duration-700' : 'opacity-0', className)}
     >
       {children}
     </div>

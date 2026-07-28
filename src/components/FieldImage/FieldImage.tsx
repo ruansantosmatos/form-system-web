@@ -31,7 +31,9 @@ export function FieldImage({ formId, fieldId, onError, ref }: FieldImageProps) {
   useEffect(() => {
     activeRef.current = true
     loadImage()
-    return () => { activeRef.current = false }
+    return () => {
+      activeRef.current = false
+    }
   }, [formId, fieldId, onError])
 
   useImperativeHandle(ref, () => ({ openFileDialog: () => inputRef.current?.click() }))

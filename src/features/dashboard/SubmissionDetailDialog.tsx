@@ -6,7 +6,12 @@ import { Skeleton } from '@/src/components/ui/skeleton'
 import { Submission } from '@/src/api/submission'
 import { Avatar, AvatarFallback } from '@/src/components/ui/avatar'
 import { OTHER_OPTION_VALUE } from '@/src/utils/other-option-const'
-import type { SubmissionAnswer, SubmissionAnswerOption, SubmissionRespondent, SubmissionDetailResult } from '@/src/types'
+import type {
+  SubmissionAnswer,
+  SubmissionAnswerOption,
+  SubmissionRespondent,
+  SubmissionDetailResult,
+} from '@/src/types'
 import {
   Dialog,
   DialogContent,

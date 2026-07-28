@@ -50,13 +50,7 @@ export function FieldInput({
       )
     case 'Caixa de Seleção':
       return (
-        <CheckboxField 
-          value={value} 
-          options={options} 
-          readOnly={readOnly} 
-          onChange={onChange} 
-          optionIds={optionIds} 
-        />
+        <CheckboxField value={value} options={options} readOnly={readOnly} onChange={onChange} optionIds={optionIds} />
       )
     default:
       return null

@@ -189,13 +189,18 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
               </DialogDescription>
             </DialogHeader>
             <div className="border-border bg-muted/50 grid grid-cols-2 gap-2 rounded-lg border p-3 font-mono text-sm">
-              {backupCodes.map(code => (<span key={code}>{code}</span>))}
+              {backupCodes.map(code => (
+                <span key={code}>{code}</span>
+              ))}
             </div>
             <Button variant="outline" className="w-full cursor-pointer" onClick={handleDownloadCodes}>
               <Download className="size-4" />
               Baixar códigos
             </Button>
-            <Button className="w-full cursor-pointer bg-indigo-600 text-white hover:bg-indigo-700" onClick={handleFinish}>
+            <Button
+              className="w-full cursor-pointer bg-indigo-600 text-white hover:bg-indigo-700"
+              onClick={handleFinish}
+            >
               Concluí, já salvei meus códigos
             </Button>
           </>

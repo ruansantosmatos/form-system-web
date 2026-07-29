@@ -1,3 +1,5 @@
+import type { SectionWithFields } from './section'
+
 export type Form = {
   id: number
   user_id: number
@@ -22,6 +24,14 @@ export type CreateFormResponse = {
 }
 
 export type GetFormByIdResponse = Form
+
+export type GenerateFormData = {
+  prompt: string
+}
+
+export type GenerateFormResponse = Form & {
+  sections: SectionWithFields[]
+}
 
 export type GetAllFormsParams = {
   page?: number

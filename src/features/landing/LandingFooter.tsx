@@ -29,7 +29,9 @@ export function LandingFooter() {
             </Link>
           ))}
         </nav>
-        <p className="text-muted-foreground text-xs">© {new Date().getFullYear()} FormSystem. Todos os direitos reservados.</p>
+        <p className="text-muted-foreground text-xs">
+          © {new Date().getFullYear()} FormSystem. Todos os direitos reservados.
+        </p>
       </div>
     </footer>
   )

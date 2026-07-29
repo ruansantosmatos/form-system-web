@@ -11,6 +11,10 @@ export async function getModelConfig(modelId: number): Promise<ActionResult<AiMo
     const data = await httpClient<AiModelConfigResult>({ path, options })
     return { success: true, data }
   } catch (error) {
-    return handleApiError(error, { 404: 'Configuração do modelo não encontrada.' }, 'Falha ao carregar a configuração do modelo.')
+    return handleApiError(
+      error,
+      { 404: 'Configuração do modelo não encontrada.' },
+      'Falha ao carregar a configuração do modelo.',
+    )
   }
 }

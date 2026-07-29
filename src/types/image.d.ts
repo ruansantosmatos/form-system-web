@@ -1,8 +1,4 @@
-export type ContentType = 
-  | 'image/png' 
-  | 'image/jpeg' 
-  | 'image/webp' 
-  | 'image/gif'
+export type ContentType = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif'
 
 export type Image = {
   key: string

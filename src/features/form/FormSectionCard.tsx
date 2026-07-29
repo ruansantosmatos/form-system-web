@@ -231,12 +231,7 @@ export function FormSectionCard({
             placeholder="Sem descrição"
             className="text-muted-foreground mt-3 border-b border-b-gray-400 pb-1 text-sm transition-colors outline-none focus:border-b-gray-400"
           />
-          <SectionImage 
-            formId={formId} 
-            onError={onError} 
-            ref={sectionImageRef} 
-            sectionId={section.id} 
-          />
+          <SectionImage formId={formId} onError={onError} ref={sectionImageRef} sectionId={section.id} />
           <div className="mt-3 flex items-center justify-between">
             {saveStatus !== 'idle' && (
               <p className="text-muted-foreground text-xs">

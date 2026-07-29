@@ -50,7 +50,7 @@ export function AiProviderCard({ providers, onChange }: AiProviderCardProps) {
   function resetState() {
     reset({ api_key: '', label: '' })
     setServerError(null)
-    
+
     setIsEditingKey(false)
     setIsConfirmingRemoval(false)
   }

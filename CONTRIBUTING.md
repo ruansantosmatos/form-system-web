@@ -1,47 +1,42 @@
-# Guia de Contribuição
+# Contribuindo
 
-Obrigado por contribuir com o **Form System Web**! Este documento descreve o padrão de código, o fluxo de branches e o formato de commits usados no projeto, para que sua contribuição possa ser revisada e integrada com facilidade.
+Guia de convenções usadas neste repositório. O objetivo é manter o histórico do Git legível e o processo de Pull Request previsível — não é um tutorial de setup (isso está no [README](README.md#-instalação-e-configuração)).
 
 ## 📑 Sumário
 
-- [Pré-requisitos](#pré-requisitos)
-- [Configurando o ambiente](#configurando-o-ambiente)
-- [Fluxo de branches](#fluxo-de-branches)
-- [Padrão de commits](#padrão-de-commits)
-- [Padrões de código](#padrões-de-código)
-- [Abrindo um Pull Request](#abrindo-um-pull-request)
-- [Reportando bugs e sugerindo melhorias](#reportando-bugs-e-sugerindo-melhorias)
+- [Fluxo de trabalho](#-fluxo-de-trabalho)
+- [Branches](#-branches)
+- [Commits](#-commits)
+- [Antes de abrir um Pull Request](#-antes-de-abrir-um-pull-request)
+- [Pull Requests](#-pull-requests)
 
-## Pré-requisitos
+## 🔀 Fluxo de trabalho
 
-- Node.js 22 ou superior
-- npm
-- Acesso a uma instância da API backend (ver a variável `API_URL` no [README](./README.md#-instalação-e-configuração))
+Todo trabalho nasce a partir de `develop` e volta para `develop` via Pull Request — nunca há push direto. `hotfix/*` é a única exceção: vai direto para `master`.
 
-## Configurando o ambiente
-
-```bash
-git clone https://github.com/ruansantosmatos/form-system-web.git
-cd form-system-web
-npm ci
-cp .example-env .env.local # preencha API_URL, COOKIE_DOMAIN e NEXT_PUBLIC_API_URL
-npm run dev
+```mermaid
+graph LR
+    feat["feat/*"] --> develop
+    fix["fix/*"] --> develop
+    refactor["refactor/*"] --> develop
+    docs["docs/*"] --> develop
+    ci["ci/*"] --> develop
+    develop --> master
+    hotfix["hotfix/*"] -.direto, urgente.-> master
 ```
 
-## Fluxo de branches
+## 🌿 Branches
 
-O projeto segue um fluxo baseado em duas branches principais:
+Nomeie branches como `<tipo>/<descrição-curta>`, a partir de `develop`:
 
-- `master` — reflete o que está em produção. Recebe apenas merges vindos de `develop`.
-- `develop` — branch de integração, onde as branches de funcionalidade são mescladas via Pull Request.
-
-Para contribuir, crie sua branch a partir de `develop` usando o prefixo que corresponde ao tipo de mudança:
-
-| Prefixo           | Uso                                      |
-| ----------------- | ---------------------------------------- |
-| `feat/<nome>`     | Nova funcionalidade                      |
-| `fix/<nome>`      | Correção de bug                          |
-| `refactor/<nome>` | Refatoração sem mudança de comportamento |
+| Prefixo     | Uso                                             | Exemplo real            |
+| ----------- | ------------------------------------------------ | ------------------------ |
+| `feat/`     | Nova funcionalidade                              | `feat/ia`                |
+| `fix/`      | Correção de bug                                  | `fix/exception-handling` |
+| `refactor/` | Refatoração sem mudança de comportamento externo | `refactor/components`    |
+| `docs/`     | Documentação (README, CONTRIBUTING, releases)    | `docs/update`             |
+| `ci/`       | Docker, pipelines, configuração de build         | `ci/docker`               |
+| `hotfix/`   | Correção urgente, direto sobre `master`/produção | —                         |
 
 Exemplo:
 
@@ -51,65 +46,54 @@ git pull
 git checkout -b feat/nome-da-funcionalidade
 ```
 
-Abra o Pull Request da sua branch **para `develop`** (não para `master`).
+## 📝 Commits
 
-## Padrão de commits
+Formato: `<emoji> <tipo>(<escopo opcional>): <descrição no imperativo>`
 
-Os commits seguem o formato do [Conventional Commits](https://www.conventionalcommits.org/), prefixados por um emoji que identifica o tipo da mudança:
+| Emoji | Tipo             | Quando usar                                                            |
+| ----- | ---------------- | ------------------------------------------------------------------------ |
+| 🆕    | `feat`           | Nova funcionalidade ou tela                                             |
+| 🐛    | `fix`            | Correção de bug                                                         |
+| 🔧    | `refactor`       | Mudança de estrutura interna sem alterar comportamento externo          |
+| 🎨    | `style`          | Ajustes visuais/estilo que não alteram lógica                           |
+| 📘    | `docs`           | Documentação (README, CONTRIBUTING, notas de release)                  |
+| ⚙️    | `chore` / `ci`   | Configuração de projeto, Docker, pipelines e tarefas de manutenção     |
+| 🔀    | —                | Reservado para commits de merge (gerados pelo GitHub ao aceitar um PR) |
 
-```
-<emoji> <tipo>(<escopo opcional>): <descrição no imperativo>
-```
+O escopo entre parênteses é o(s) módulo(s) afetado(s) — `auth`, `account`, `ia`, `form`, `section`, `field`, `image`, `publication`, `submission`, `dashboard`, `respond`, `home`, `seo`, `api`, `docker`... Múltiplos módulos são separados por vírgula, sem espaço.
 
-| Emoji | Tipo           | Quando usar                                                       |
-| ----- | -------------- | ----------------------------------------------------------------- |
-| 🆕    | `feat`         | Nova funcionalidade                                               |
-| 🐛    | `fix`          | Correção de bug                                                   |
-| 🔧    | `refactor`     | Refatoração de código existente, sem alterar comportamento        |
-| 🎨    | `style`        | Ajustes visuais/estilo que não alteram lógica                     |
-| ⚙️    | `chore` / `ci` | Configuração de projeto, build, pipelines e tarefas de manutenção |
-| 📝    | `docs`         | Alterações em documentação                                        |
-| ✅    | `test`         | Inclusão ou ajuste de testes                                      |
-
-O `<escopo opcional>` indica a área afetada e segue os módulos do projeto, como `form`, `section`, `field`, `auth`, `account`, `dashboard`, `respond`, `publication`, `api`, `home`, entre outros. Exemplos reais do histórico do projeto:
+<details>
+<summary>Exemplos reais do histórico</summary>
 
 ```
-🆕 feat(dashboard): add submission export flow with result feedback
+🆕 feat(ia): adicionar geração de formulários com IA
 🐛 fix(auth): remove cookies with the correct domain on logout
 🔧 refactor(api): centralize error handling with handleApiError utility
+📘 docs: update readme
 ```
 
-## Padrões de código
+</details>
 
-- **TypeScript** em todo o código-fonte; evite `any` e prefira os tipos já definidos em [`src/types`](src/types).
-- **Formatação**: o projeto usa Prettier (sem ponto e vírgula, aspas simples, `printWidth` de 120 caracteres, classes Tailwind ordenadas pelo `prettier-plugin-tailwindcss`). Rode antes de commitar:
+## ✅ Antes de abrir um Pull Request
 
-  ```bash
-  npm run format
-  ```
+- [ ] `npm run lint` e `npm run format:check` passam sem erros
+- [ ] Testou a mudança manualmente no navegador (o projeto ainda não tem suíte de testes automatizados)
 
-- **Lint**: o projeto usa ESLint com as regras de `eslint-config-next`. Rode antes de abrir o PR:
+Se a mudança adiciona ou altera uma chamada de API:
 
-  ```bash
-  npm run lint
-  ```
+- [ ] Criou/atualizou o arquivo em `src/api/<domínio>` e exportou no `index.ts` do domínio
+- [ ] Atualizou os tipos correspondentes em [`src/types`](src/types)
 
-- **Organização por domínio**: siga a estrutura já existente — chamadas de API em [`src/api/<domínio>`](src/api), tipos em [`src/types`](src/types), telas/blocos de funcionalidade em [`src/features/<domínio>`](src/features) e componentes de UI reutilizáveis em [`src/components`](src/components).
-- **Validação de formulários**: novos formulários devem usar `react-hook-form` com schemas de validação em [`src/schemas`](src/schemas) usando `zod`.
-- **Aliases de import**: utilize os aliases configurados (`@/*` e `@styles/*`) em vez de caminhos relativos longos.
+Se a mudança adiciona ou altera um formulário de UI:
 
-## Abrindo um Pull Request
+- [ ] Usa `react-hook-form` com schema de validação `zod` em [`src/schemas`](src/schemas)
 
-1. Garanta que `npm run lint` e `npm run format:check` passam sem erros.
-2. Descreva claramente o que foi alterado e por quê.
-3. Referencie a issue relacionada, se houver.
-4. Abra o PR contra a branch `develop`.
-5. Aguarde a revisão — ajustes podem ser solicitados antes do merge.
+Se a mudança afeta um fluxo documentado no [README](README.md) (autenticação e sessão, publicação, geração com IA):
 
-## Reportando bugs e sugerindo melhorias
+- [ ] Atualizou a seção correspondente do README.md
 
-Abra uma [issue](https://github.com/ruansantosmatos/form-system-web/issues) descrevendo:
+## 🔁 Pull Requests
 
-- O comportamento esperado e o comportamento observado (no caso de bugs).
-- Passos para reproduzir o problema.
-- Contexto adicional relevante (ambiente, prints, logs).
+- Título curto, no mesmo padrão dos commits (`🆕 feat(form): ...`)
+- Descreva o **porquê** da mudança, não só o **o quê** — o diff já mostra o que mudou
+- `hotfix/*` pode ir direto para `master`; os demais passam por `develop`

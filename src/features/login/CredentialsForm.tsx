@@ -151,10 +151,7 @@ export function CredentialsForm({ initialError, onChallenge }: CredentialsFormPr
         <span className="text-muted-foreground text-xs whitespace-nowrap">ou continue com</span>
         <div className="bg-border h-px flex-1" aria-hidden="true" />
       </div>
-      <SocialAuthButtons 
-        redirect={redirect} 
-        label="Login com redes sociais" 
-      />
+      <SocialAuthButtons redirect={redirect} label="Login com redes sociais" />
     </AuthCard>
   )
 }

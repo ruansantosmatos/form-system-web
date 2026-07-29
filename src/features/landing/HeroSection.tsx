@@ -5,8 +5,10 @@ import { Checkbox } from '@/src/components/ui/checkbox'
 import { RadioGroup, RadioGroupItem } from '@/src/components/ui/radio-group'
 
 const optionLabel = 'flex cursor-default items-center gap-2.5 text-sm font-normal text-gray-700'
-const indicatorClass = 'border-gray-400 shadow-none data-[state=checked]:border-indigo-500 data-[state=checked]:text-indigo-500'
-const checkboxClass = 'border-gray-400 shadow-none data-[state=checked]:border-indigo-500 data-[state=checked]:bg-indigo-500'
+const indicatorClass =
+  'border-gray-400 shadow-none data-[state=checked]:border-indigo-500 data-[state=checked]:text-indigo-500'
+const checkboxClass =
+  'border-gray-400 shadow-none data-[state=checked]:border-indigo-500 data-[state=checked]:bg-indigo-500'
 
 export function HeroSection() {
   return (

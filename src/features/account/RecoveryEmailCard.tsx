@@ -159,7 +159,7 @@ export function RecoveryEmailCard({ settings, onChange }: RecoveryEmailCardProps
                 type="button"
                 onClick={handleResend}
                 disabled={isResending || resendCooldown > 0}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-700 hover:underline disabled:pointer-events-none disabled:text-muted-foreground disabled:no-underline"
+                className="disabled:text-muted-foreground inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-700 hover:underline disabled:pointer-events-none disabled:no-underline"
               >
                 <RotateCw className={cn('size-3.5', isResending && 'animate-spin')} aria-hidden="true" />
                 {isResending

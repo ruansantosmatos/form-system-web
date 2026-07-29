@@ -6,6 +6,7 @@ import { X, TriangleAlert, ClipboardList } from 'lucide-react'
 import { FormSearchBar } from '@/src/features/home/FormSearchBar'
 import { AccountPopover } from '@/src/features/home/AccountPopover'
 import { NewFormSection } from '@/src/features/home/NewFormSection'
+import { useAccountSettings } from '@/src/hooks/useAccountSettings'
 import { getFormsSortCookie } from '@/src/utils/forms-view-cookies'
 import { LinearProgress } from '@/src/components/ui/linear-progress'
 import type { Form as FormType, GetAllFormsParams } from '@/src/types'
@@ -13,6 +14,8 @@ import { RecentFormsSection } from '@/src/features/home/RecentFormsSection'
 import { Alert, AlertTitle, AlertDescription } from '@/src/components/ui/alert'
 
 export default function Home() {
+  const { settings } = useAccountSettings()
+
   const [isLoading, setIsLoading] = useState(true)
   const [forms, setForms] = useState<FormType[]>([])
   const [isLoadingMore, setIsLoadingMore] = useState(false)
@@ -100,7 +103,7 @@ export default function Home() {
         </Alert>
       )}
       <main className="flex flex-1 flex-col overflow-y-auto">
-        <NewFormSection onError={setException} onSuccess={getForms} />
+        <NewFormSection onError={setException} onSuccess={getForms} hasAiAccess={settings?.has_ai_access} />
         <RecentFormsSection
           forms={forms}
           onSuccess={getForms}

@@ -1,4 +1,5 @@
 import { RevealOnScroll } from '@/src/components'
+import { AiSection } from '@/src/features/landing/AiSection'
 import { TrustBar } from '@/src/features/landing/TrustBar'
 import { HowItWorks } from '@/src/features/landing/HowItWorks'
 import { HeroSection } from '@/src/features/landing/HeroSection'
@@ -37,6 +38,9 @@ export default function LandingPage() {
           </RevealOnScroll>
           <RevealOnScroll>
             <HowItWorks />
+          </RevealOnScroll>
+          <RevealOnScroll>
+            <AiSection />
           </RevealOnScroll>
           <RevealOnScroll>
             <SecuritySection />

@@ -9,7 +9,7 @@ export function DateTimeField({ value, readOnly = false, onChange }: FieldValueP
       disabled={readOnly}
       type="datetime-local"
       onChange={e => onChange?.(e.target.value)}
-      className="w-full sm:w-fit cursor-pointer rounded-md border-gray-300 text-sm"
+      className="w-full cursor-pointer rounded-md border-gray-300 text-sm sm:w-fit"
     />
   )
 }

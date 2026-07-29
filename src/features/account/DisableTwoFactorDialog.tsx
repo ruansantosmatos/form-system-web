@@ -58,8 +58,8 @@ export function DisableTwoFactorDialog({ open, onOpenChange, onSuccess }: Disabl
           <DialogTitle>Desativar autenticação em duas etapas?</DialogTitle>
           <DialogDescription>
             Qualquer pessoa com acesso ao seu segundo fator (aplicativo autenticador ou um código de backup) pode
-            desativar a verificação em duas etapas sozinha — a senha da conta não é pedida. Confirme com um código
-            para continuar.
+            desativar a verificação em duas etapas sozinha — a senha da conta não é pedida. Confirme com um código para
+            continuar.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
